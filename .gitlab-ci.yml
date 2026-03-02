@@ -19,18 +19,17 @@ build_backend:
   script:
     - cd backend
     - chmod +x gradlew
-    - ./gradlew clean jar -x test
+    # Avoid bootJar since there is no main class yet
+    - ./gradlew clean assemble -x test -x bootJar
   artifacts:
+    when: always
     paths:
       - backend/build/libs/*.jar
   cache:
-    key: ${CI_PROJECT_NAME}-gradle
+    key: "${CI_PROJECT_NAME}-gradle"
     paths:
       - backend/.gradle/wrapper
       - backend/.gradle/caches
-  rules:
-    - changes:
-        - backend/**/*
 
 lint_backend:
   stage: lint
@@ -42,52 +41,31 @@ lint_backend:
   artifacts:
     when: always
     paths:
-      - backend/build/reports/checkstyle/*.xml
-      - backend/build/reports/checkstyle/*.html
+      - backend/build/reports/checkstyle/
   cache:
-    key: ${CI_PROJECT_NAME}-gradle
+    key: "${CI_PROJECT_NAME}-gradle"
     paths:
       - backend/.gradle/wrapper
       - backend/.gradle/caches
-  rules:
-    - changes:
-        - backend/**/*
 
 test_backend:
   stage: test
   image: eclipse-temurin:17
   script:
-    - |
-      set -euo pipefail
-      cd backend
-      chmod +x gradlew
-      ./gradlew test jacocoTestReport
-
-      echo "Backend coverage summary (JaCoCo LINE):"
-      LINE=$(grep -o 'counter type="LINE"[^/]*/>' build/reports/jacoco/test/jacocoTestReport.xml | tail -n1)
-      if [ -z "$LINE" ]; then echo "JaCoCo LINE counter not found"; exit 1; fi
-      MISSED=$(echo "$LINE" | grep -o 'missed="[0-9]*"' | grep -o '[0-9]*')
-      COVERED=$(echo "$LINE" | grep -o 'covered="[0-9]*"' | grep -o '[0-9]*')
-      MISSED=${MISSED:-0}
-      COVERED=${COVERED:-0}
-      TOTAL=$((MISSED + COVERED))
-      PCT=$(awk -v c="$COVERED" -v t="$TOTAL" 'BEGIN { if (t==0) {print "0.00"} else {printf "%.2f", (c/t)*100}}')
-      echo "Line coverage: ${PCT}% (${COVERED}/${TOTAL} lines)"
+    - cd backend
+    - chmod +x gradlew
+    - ./gradlew test jacocoTestReport
   artifacts:
     when: always
     paths:
-      - backend/build/reports/tests/test
-      - backend/build/test-results/test
-      - backend/build/reports/jacoco/test/jacocoTestReport.xml
-      - backend/build/reports/jacoco/test/jacocoTestReport.csv
+      - backend/build/reports/tests/test/
+      - backend/build/test-results/test/
+      - backend/build/reports/jacoco/test/
   cache:
-    key: ${CI_PROJECT_NAME}-gradle
+    key: "${CI_PROJECT_NAME}-gradle"
     paths:
       - backend/.gradle/wrapper
       - backend/.gradle/caches
-  rules:
-    - changes:
-        - backend/**/*
 
 # ------------------------
 # Frontend (React/TypeScript)
@@ -103,10 +81,7 @@ build_frontend:
   artifacts:
     when: always
     paths:
-      - frontend/build
-  rules:
-    - changes:
-        - frontend/**/*
+      - frontend/build/
 
 lint_frontend:
   stage: lint
@@ -116,9 +91,6 @@ lint_frontend:
     - npm ci
   script:
     - npm run lint
-  rules:
-    - changes:
-        - frontend/**/*
 
 test_frontend:
   stage: test
@@ -131,7 +103,4 @@ test_frontend:
   artifacts:
     when: always
     paths:
-      - frontend/coverage
-  rules:
-    - changes:
-        - frontend/**/*
+      - frontend/coverage/
