@@ -15,7 +15,7 @@ build_backend:
   script:
     - cd backend
     - chmod +x gradlew
-    - ./gradlew build -x test
+    - ./gradlew clean assemble -x test
   artifacts:
     paths:
       - backend/build/libs/*.jar
@@ -86,7 +86,7 @@ test_backend:
         - backend/**/*
 
 # ------------------------
-# Frontend (React/TypeScript - CRA)
+# Frontend (React/TypeScript)
 # ------------------------
 build_frontend:
   stage: build
