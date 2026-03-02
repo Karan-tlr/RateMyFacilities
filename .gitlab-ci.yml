@@ -1,0 +1,106 @@
+workflow:
+  rules:
+    - when: always
+
+stages:
+  - build
+  - lint
+  - test
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+# ------------------------
+# Backend (Spring/Gradle)
+# ------------------------
+build_backend:
+  stage: build
+  image: eclipse-temurin:17
+  script:
+    - cd backend
+    - chmod +x gradlew
+    # Avoid bootJar since there is no main class yet
+    - ./gradlew clean assemble -x test -x bootJar
+  artifacts:
+    when: always
+    paths:
+      - backend/build/libs/*.jar
+  cache:
+    key: "${CI_PROJECT_NAME}-gradle"
+    paths:
+      - backend/.gradle/wrapper
+      - backend/.gradle/caches
+
+lint_backend:
+  stage: lint
+  image: eclipse-temurin:17
+  script:
+    - cd backend
+    - chmod +x gradlew
+    - ./gradlew checkstyleMain checkstyleTest
+  artifacts:
+    when: always
+    paths:
+      - backend/build/reports/checkstyle/
+  cache:
+    key: "${CI_PROJECT_NAME}-gradle"
+    paths:
+      - backend/.gradle/wrapper
+      - backend/.gradle/caches
+
+test_backend:
+  stage: test
+  image: eclipse-temurin:17
+  script:
+    - cd backend
+    - chmod +x gradlew
+    - ./gradlew test jacocoTestReport
+  artifacts:
+    when: always
+    paths:
+      - backend/build/reports/tests/test/
+      - backend/build/test-results/test/
+      - backend/build/reports/jacoco/test/
+  cache:
+    key: "${CI_PROJECT_NAME}-gradle"
+    paths:
+      - backend/.gradle/wrapper
+      - backend/.gradle/caches
+
+# ------------------------
+# Frontend (React/TypeScript)
+# ------------------------
+build_frontend:
+  stage: build
+  image: node:18
+  before_script:
+    - cd frontend
+    - npm ci
+  script:
+    - npm run build
+  artifacts:
+    when: always
+    paths:
+      - frontend/build/
+
+lint_frontend:
+  stage: lint
+  image: node:18
+  before_script:
+    - cd frontend
+    - npm ci
+  script:
+    - npm run lint
+
+test_frontend:
+  stage: test
+  image: node:18
+  before_script:
+    - cd frontend
+    - npm ci
+  script:
+    - CI=true npm test -- --coverage --watch=false --passWithNoTests
+  artifacts:
+    when: always
+    paths:
+      - frontend/coverage/

@@ -28,9 +28,9 @@ dependencies {
     runtimeOnly 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.2.0'
 
    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testImplementation 'org.mockito:mockito-core:3.11.2' 
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1' 
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1' 
+    testImplementation 'org.mockito:mockito-core:3.11.2'
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
 }
 
 checkstyle {
@@ -51,6 +51,18 @@ jacocoTestReport {
         csv.required = true
         html.required = true
     }
+}
+
+// --- CI scaffold mode ---
+// We don't have a Spring Boot main class yet, so bootJar can't resolve mainClass.
+// Disable bootJar for now so CI can build the module successfully.
+bootJar {
+    enabled = false
+}
+
+// Enable plain jar output (optional but useful for artifacts)
+jar {
+    enabled = true
 }
 
 
