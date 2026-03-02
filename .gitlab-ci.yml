@@ -34,6 +34,12 @@ lint_backend:
   script:
     - cd backend
     - chmod +x gradlew
+    # Skip lint if there is no Java code yet
+    - |
+      if ! find src/main/java -type f -name "*.java" | grep -q .; then
+        echo "No backend Java files yet — skipping checkstyle."
+        exit 0
+      fi
     - ./gradlew checkstyleMain checkstyleTest
   artifacts:
     when: always
@@ -53,22 +59,26 @@ test_backend:
   stage: test
   image: eclipse-temurin:17
   script:
+    - cd backend
+    - chmod +x gradlew
+    # Skip tests+coverage if there are no tests yet
     - |
-      set -euo pipefail
-      cd backend
-      chmod +x gradlew
-      ./gradlew test jacocoTestReport
+      if ! find src/test/java -type f -name "*.java" | grep -q .; then
+        echo "No backend tests yet — skipping test + JaCoCo."
+        exit 0
+      fi
+    - ./gradlew test jacocoTestReport
 
-      echo "Backend coverage summary (JaCoCo LINE):"
-      LINE=$(grep -o 'counter type="LINE"[^/]*/>' build/reports/jacoco/test/jacocoTestReport.xml | tail -n1)
-      if [ -z "$LINE" ]; then echo "JaCoCo LINE counter not found"; exit 1; fi
-      MISSED=$(echo "$LINE" | grep -o 'missed="[0-9]*"' | grep -o '[0-9]*')
-      COVERED=$(echo "$LINE" | grep -o 'covered="[0-9]*"' | grep -o '[0-9]*')
-      MISSED=${MISSED:-0}
-      COVERED=${COVERED:-0}
-      TOTAL=$((MISSED + COVERED))
-      PCT=$(awk -v c="$COVERED" -v t="$TOTAL" 'BEGIN { if (t==0) {print "0.00"} else {printf "%.2f", (c/t)*100}}')
-      echo "Line coverage: ${PCT}% (${COVERED}/${TOTAL} lines)"
+    echo "Backend coverage summary (JaCoCo LINE):"
+    LINE=$(grep -o 'counter type="LINE"[^/]*/>' build/reports/jacoco/test/jacocoTestReport.xml | tail -n1)
+    if [ -z "$LINE" ]; then echo "JaCoCo LINE counter not found"; exit 1; fi
+    MISSED=$(echo "$LINE" | grep -o 'missed="[0-9]*"' | grep -o '[0-9]*')
+    COVERED=$(echo "$LINE" | grep -o 'covered="[0-9]*"' | grep -o '[0-9]*')
+    MISSED=${MISSED:-0}
+    COVERED=${COVERED:-0}
+    TOTAL=$((MISSED + COVERED))
+    PCT=$(awk -v c="$COVERED" -v t="$TOTAL" 'BEGIN { if (t==0) {print "0.00"} else {printf "%.2f", (c/t)*100}}')
+    echo "Line coverage: ${PCT}% (${COVERED}/${TOTAL} lines)"
   artifacts:
     when: always
     paths:
