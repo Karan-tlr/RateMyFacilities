@@ -10,7 +10,8 @@ create table if not exists note
 );
 
 -- StatCan raw import table
-CREATE TABLE IF NOT EXISTS statcan_34100180_condition_raw (
+CREATE TABLE IF NOT EXISTS statcan_34100180_condition_raw
+(
   ref_date INT NOT NULL,
   geo VARCHAR(128) NOT NULL,
   dguid VARCHAR(32) NULL,
@@ -20,12 +21,12 @@ CREATE TABLE IF NOT EXISTS statcan_34100180_condition_raw (
   uom_id INT NULL,
   scalar_factor VARCHAR(64) NULL,
   scalar_id INT NULL,
-  vector VARCHAR(32) NULL,
+  vector_code VARCHAR(32) NULL,
   coordinate VARCHAR(64) NULL,
   value_pct DECIMAL(10,4) NULL,
   status VARCHAR(32) NULL,
   symbol VARCHAR(32) NULL,
-  terminated VARCHAR(32) NULL,
+  terminated_flag VARCHAR(32) NULL,
   decimals INT NULL,
   INDEX idx_geo_year (geo, ref_date),
   INDEX idx_condition (condition_rating),
