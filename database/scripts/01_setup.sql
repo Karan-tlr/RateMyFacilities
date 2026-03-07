@@ -1,17 +1,9 @@
 use template_db;
 
-create table if not exists note
-(
-    id int auto_increment comment 'Primary Key'
-        primary key,
-    text varchar(255) null,
-    status varchar(20) not null default 'NOT_STARTED',
-    due_date datetime null
-);
-
 -- StatCan raw import table
 CREATE TABLE IF NOT EXISTS statcan_34100180_condition_raw
 (
+  id INT AUTO_INCREMENT PRIMARY KEY,
   ref_date INT NOT NULL,
   geo VARCHAR(128) NOT NULL,
   dguid VARCHAR(32) NULL,
