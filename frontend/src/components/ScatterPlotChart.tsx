@@ -73,9 +73,10 @@ const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabe
                 <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                     <XAxis
-                        type="category"
+                        type="number"
                         dataKey="x"
                         name={xLabel}
+                        domain={['dataMin - 1', 'dataMax + 1']}
                         tick={{ fill: '#6b7280', fontSize: 12 }}
                         tickLine={{ stroke: '#e5e7eb' }}
                         axisLine={{ stroke: '#e5e7eb' }}
