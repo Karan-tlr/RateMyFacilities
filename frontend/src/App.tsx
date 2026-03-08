@@ -15,28 +15,34 @@ const App: React.FC = () => {
     } = useScatterData();
 
     return (
-        <div className="min-h-screen flex flex-col bg-[#f0f2f5] font-sans">
+        <div className="min-h-screen flex flex-col bg-[#0a0a0a] font-sans">
             <Header />
 
-            {/* Hero Section */}
-            <div className="bg-black py-16 px-4">
-                <div className="max-w-4xl mx-auto text-center">
-                    <h1 className="text-4xl md:text-5xl font-black text-white mb-4 tracking-tight">
-                        Find What To <span className="text-[#00ff84]">Explore</span>
-                    </h1>
-                    <p className="text-xl text-gray-300 font-medium">Search for facilities across Canada instantly.</p>
-                </div>
+            {/* Hero */}
+            <div className="bg-black px-6 pt-14 pb-20 text-center">
+                <span className="inline-block bg-[#00ff8422] text-[#00ff84] text-xs font-bold tracking-widest uppercase px-3 py-1 rounded-full mb-5 border border-[#00ff8440]">
+                    Canadian Public Infrastructure Data
+                </span>
+                <h1 className="text-5xl md:text-6xl font-black text-white mb-4 leading-tight tracking-tight">
+                    Explore Facility<br />
+                    <span className="text-[#00ff84]">Conditions</span> Across Canada
+                </h1>
+                <p className="text-lg text-gray-400 max-w-xl mx-auto">
+                    Visualize, filter, and analyze public infrastructure data from Statistics Canada.
+                </p>
             </div>
 
-            <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 py-8 -mt-8 relative z-10">
+            {/* Main content card */}
+            <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 -mt-8 pb-16 relative z-10">
 
                 {error && (
-                    <div className="mb-6 bg-red-50 border border-red-200 p-4 rounded-lg">
-                        <p className="text-sm text-red-700 font-bold">{error}</p>
+                    <div className="mb-6 bg-red-500/10 border border-red-500/30 p-4 rounded-xl">
+                        <p className="text-sm text-red-400 font-bold">{error}</p>
                     </div>
                 )}
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                {/* Filter row */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <ControlPanel
                         variables={variables}
                         xVar={xVar} setXVar={setXVar}
@@ -52,15 +58,22 @@ const App: React.FC = () => {
                     />
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-md border border-gray-100 p-6 flex flex-col min-h-[600px]">
+                {/* Chart card */}
+                <div className="bg-[#111111] rounded-2xl border border-white/10 p-6">
                     <div className="flex justify-between items-center mb-6">
-                        <h2 className="text-2xl font-black text-black">Facility Visualization</h2>
-                        <div className="bg-black text-white px-4 py-1.5 rounded-full text-sm font-bold tracking-wide shadow-sm">
-                            {points.length} Results
+                        <div>
+                            <h2 className="text-xl font-black text-white">Facility Visualization</h2>
+                            <p className="text-gray-500 text-sm mt-0.5">Scatterplot of selected variables</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-[#00ff84] animate-pulse"></div>
+                            <span className="bg-white/10 text-white px-4 py-1.5 rounded-full text-sm font-bold tracking-wide">
+                                {points.length.toLocaleString()} Results
+                            </span>
                         </div>
                     </div>
 
-                    <div className="flex-1 w-full bg-white rounded-lg p-2">
+                    <div className="w-full">
                         <ScatterPlotChart
                             data={points}
                             xLabel={variables[xVar] || xVar}
