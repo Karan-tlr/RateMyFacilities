@@ -21,39 +21,39 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
     isLoading
 }) => {
     return (
-        <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm mt-4">
-            <div className="flex items-center gap-2 mb-4">
-                <Filter className="w-5 h-5 text-indigo-500" />
-                <h2 className="text-lg font-semibold text-gray-800">Data Filters</h2>
+        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-md">
+            <div className="flex items-center gap-3 mb-5 border-b border-gray-100 pb-3">
+                <Filter className="w-6 h-6 text-black" />
+                <h2 className="text-xl font-black text-black tracking-tight">Data Filters</h2>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-5">
                 <div>
-                    <label className="block text-sm font-medium text-gray-600 mb-1">Geography Region</label>
+                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Geography Region</label>
                     <select
-                        className="w-full bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2.5 outline-none transition-all disabled:opacity-50"
+                        className="w-full bg-[#f0f2f5] border-2 border-transparent text-black font-semibold rounded-xl focus:ring-0 focus:border-black block p-3.5 outline-none transition-all disabled:opacity-50 appearance-none cursor-pointer"
                         value={selectedGeo}
                         onChange={(e) => setSelectedGeo(e.target.value)}
                         disabled={isLoading}
                     >
-                        <option value="">All Regions</option>
+                        <option value="" className="font-semibold">All Regions</option>
                         {geoFilters.map((geo) => (
-                            <option key={`geo-${geo}`} value={geo}>{geo}</option>
+                            <option key={`geo-${geo}`} value={geo} className="font-semibold">{geo}</option>
                         ))}
                     </select>
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-gray-600 mb-1">Facility Type</label>
+                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Facility Type</label>
                     <select
-                        className="w-full bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2.5 outline-none transition-all disabled:opacity-50"
+                        className="w-full bg-[#f0f2f5] border-2 border-transparent text-black font-semibold rounded-xl focus:ring-0 focus:border-black block p-3.5 outline-none transition-all disabled:opacity-50 appearance-none cursor-pointer"
                         value={selectedFacilityType}
                         onChange={(e) => setSelectedFacilityType(e.target.value)}
                         disabled={isLoading}
                     >
-                        <option value="">All Facility Types</option>
+                        <option value="" className="font-semibold">All Facility Types</option>
                         {facilityTypeFilters.map((type) => (
-                            <option key={`fac-${type}`} value={type}>{type}</option>
+                            <option key={`fac-${type}`} value={type} className="font-semibold">{type}</option>
                         ))}
                     </select>
                 </div>
