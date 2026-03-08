@@ -11,13 +11,13 @@ import com.example.api.model.ScatterplotData;
 @Repository
 public interface ScatterplotRepository extends JpaRepository<ScatterplotData, Long> {
 
-    List<ScatterplotData> findByGeo(String geo);
-    List<ScatterplotData> findByFacilityType(String facilityType);
-    List<ScatterplotData> findByGeoAndFacilityType(String geo, String facilityType);
+  List<ScatterplotData> findByGeo(String geo);
+  List<ScatterplotData> findByFacilityType(String facilityType);
+  List<ScatterplotData> findByGeoAndFacilityType(String geo, String facilityType);
 
-    @Query("SELECT DISTINCT s.geo FROM ScatterplotData s ORDER BY s.geo")
-    List<String> findDistinctGeo();
+  @Query("SELECT DISTINCT s.geo FROM ScatterplotData s ORDER BY s.geo")
+  List<String> findDistinctGeo();
 
-    @Query("SELECT DISTINCT s.facilityType FROM ScatterplotData s ORDER BY s.facilityType")
-    List<String> findDistinctFacilityType();
+  @Query("SELECT DISTINCT s.facilityType FROM ScatterplotData s ORDER BY s.facilityType")
+  List<String> findDistinctFacilityType();
 }
