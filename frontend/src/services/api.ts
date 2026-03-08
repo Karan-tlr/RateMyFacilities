@@ -5,12 +5,12 @@ import axios from 'axios';
 const API_BASE = '/api/scatterplot';
 
 export interface ScatterPoint {
-    id: number;
-    referenceDate: string;
+    id?: number;
+    x: number;
+    y: number;
     geo: string;
-    valuePct: number;
-    facilityType: string;
-    status: string;
+    facilityType?: string;
+    status?: string;
 }
 
 export const fetchVariables = async (): Promise<Record<string, string>> => {

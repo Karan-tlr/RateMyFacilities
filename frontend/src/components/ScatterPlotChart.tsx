@@ -26,10 +26,10 @@ const CustomTooltip = ({ active, payload }: any) => {
                 <p className="font-semibold text-gray-800 border-b border-gray-100 pb-2 mb-2">Facility Details</p>
                 <div className="text-sm text-gray-600 space-y-1">
                     <p><span className="font-medium text-gray-800">Region:</span> {data.geo}</p>
-                    <p><span className="font-medium text-gray-800">Type:</span> {data.facilityType}</p>
-                    <p><span className="font-medium text-gray-800">Date:</span> {data.referenceDate}</p>
-                    <p><span className="font-medium text-gray-800">Value:</span> {data.valuePct ? `${data.valuePct}%` : 'N/A'}</p>
-                    <p><span className="font-medium text-gray-800">Status:</span> {data.status}</p>
+                    {data.facilityType && <p><span className="font-medium text-gray-800">Type:</span> {data.facilityType}</p>}
+                    <p><span className="font-medium text-gray-800">X-Axis Value:</span> {data.x}</p>
+                    <p><span className="font-medium text-gray-800">Y-Axis Value:</span> {data.y ? `${data.y}%` : 'N/A'}</p>
+                    {data.status && <p><span className="font-medium text-gray-800">Status:</span> {data.status}</p>}
                 </div>
             </div>
         );
@@ -74,7 +74,7 @@ const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabe
                     <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                     <XAxis
                         type="category"
-                        dataKey="referenceDate"
+                        dataKey="x"
                         name={xLabel}
                         tick={{ fill: '#6b7280', fontSize: 12 }}
                         tickLine={{ stroke: '#e5e7eb' }}
@@ -83,7 +83,7 @@ const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabe
                     />
                     <YAxis
                         type="number"
-                        dataKey="valuePct"
+                        dataKey="y"
                         name={yLabel}
                         tick={{ fill: '#6b7280', fontSize: 12 }}
                         tickLine={{ stroke: '#e5e7eb' }}
