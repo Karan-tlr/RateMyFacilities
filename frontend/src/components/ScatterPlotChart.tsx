@@ -65,18 +65,30 @@ const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabe
         );
     }
 
+    const validData = data.filter((d) => d.x != null && d.y != null);
+
+    if (validData.length === 0) {
+        return (
+            <div className="h-full w-full flex items-center justify-center min-h-[400px]">
+                <div className="text-center">
+                    <p className="text-gray-500 font-medium">No plottable data elements exist in this selection.</p>
+                </div>
+            </div>
+        );
+    }
+
     // Determine the data keys dynamically based on selected variables (simplification since actual backend might return standard fields for the axes)
     // The backend endpoint accepts X and Y var names but returns a standard ScatterPointDTO. We map simple 'valuePct' vs 'referenceDate' for demo.
     return (
         <div className="h-[500px] w-full mt-4">
             <ResponsiveContainer width="100%" height="100%">
-                <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
+                <ScatterChart data={validData} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                     <XAxis
                         type="number"
                         dataKey="x"
                         name={xLabel}
-                        domain={['dataMin - 1', 'dataMax + 1']}
+                        domain={['auto', 'auto']}
                         tick={{ fill: '#6b7280', fontSize: 12 }}
                         tickLine={{ stroke: '#e5e7eb' }}
                         axisLine={{ stroke: '#e5e7eb' }}
@@ -86,16 +98,16 @@ const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabe
                         type="number"
                         dataKey="y"
                         name={yLabel}
+                        domain={['auto', 'auto']}
                         tick={{ fill: '#6b7280', fontSize: 12 }}
                         tickLine={{ stroke: '#e5e7eb' }}
                         axisLine={{ stroke: '#e5e7eb' }}
                         label={{ value: yLabel, angle: -90, position: 'insideLeft', offset: 10, fill: '#4b5563', fontSize: 14, fontWeight: 500 }}
                     />
-                    <ZAxis type="number" range={[60, 60]} />
                     <Tooltip content={<CustomTooltip />} cursor={{ strokeDasharray: '3 3' }} />
                     <Scatter
                         name="Facilities"
-                        data={data}
+                        data={validData}
                         fill="#6366f1" // indigo-500
                         fillOpacity={0.6}
                         stroke="#4f46e5" // indigo-600
