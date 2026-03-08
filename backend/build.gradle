@@ -57,7 +57,7 @@ jacocoTestReport {
 // We don't have a Spring Boot main class yet, so bootJar can't resolve mainClass.
 // Disable bootJar for now so CI can build the module successfully.
 bootJar {
-    enabled = true
+    enabled = false
 }
 
 // Enable plain jar output (optional but useful for artifacts)
