@@ -1,55 +1,50 @@
 import React from 'react';
-import { Settings2 } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 
 interface ControlPanelProps {
     variables: Record<string, string>;
     xVar: string;
-    setXVar: (val: string) => void;
+    setXVar: (v: string) => void;
     yVar: string;
-    setYVar: (val: string) => void;
+    setYVar: (v: string) => void;
     isLoading: boolean;
 }
 
 const ControlPanel: React.FC<ControlPanelProps> = ({
-    variables,
-    xVar,
-    setXVar,
-    yVar,
-    setYVar,
-    isLoading
+    variables, xVar, setXVar, yVar, setYVar, isLoading
 }) => {
-    return (
-        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-md">
-            <div className="flex items-center gap-3 mb-5 border-b border-gray-100 pb-3">
-                <Settings2 className="w-6 h-6 text-black" />
-                <h2 className="text-xl font-black text-black tracking-tight">Chart Variables</h2>
-            </div>
+    const varEntries = Object.entries(variables);
 
-            <div className="space-y-5">
+    return (
+        <div className="bg-[#111111] border border-white/10 rounded-2xl p-5">
+            <div className="flex items-center gap-2 mb-4">
+                <SlidersHorizontal className="w-4 h-4 text-[#00ff84]" />
+                <h3 className="text-white font-bold text-sm uppercase tracking-wider">Chart Variables</h3>
+            </div>
+            <div className="space-y-3">
                 <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">X-Axis Variable</label>
+                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1.5">X-Axis</label>
                     <select
-                        className="w-full bg-[#f0f2f5] border-2 border-transparent text-black font-semibold rounded-xl focus:ring-0 focus:border-black block p-3.5 outline-none transition-all disabled:opacity-50 appearance-none cursor-pointer"
                         value={xVar}
                         onChange={(e) => setXVar(e.target.value)}
                         disabled={isLoading}
+                        className="w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#00ff84] focus:ring-1 focus:ring-[#00ff84] transition disabled:opacity-50 cursor-pointer"
                     >
-                        {Object.entries(variables).map(([key, label]) => (
-                            <option key={`x-${key}`} value={key} className="font-semibold">{label}</option>
+                        {varEntries.map(([key, label]) => (
+                            <option key={key} value={key} className="bg-[#111111]">{label}</option>
                         ))}
                     </select>
                 </div>
-
                 <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Y-Axis Variable</label>
+                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1.5">Y-Axis</label>
                     <select
-                        className="w-full bg-[#f0f2f5] border-2 border-transparent text-black font-semibold rounded-xl focus:ring-0 focus:border-black block p-3.5 outline-none transition-all disabled:opacity-50 appearance-none cursor-pointer"
                         value={yVar}
                         onChange={(e) => setYVar(e.target.value)}
                         disabled={isLoading}
+                        className="w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#00ff84] focus:ring-1 focus:ring-[#00ff84] transition disabled:opacity-50 cursor-pointer"
                     >
-                        {Object.entries(variables).map(([key, label]) => (
-                            <option key={`y-${key}`} value={key} className="font-semibold">{label}</option>
+                        {varEntries.map(([key, label]) => (
+                            <option key={key} value={key} className="bg-[#111111]">{label}</option>
                         ))}
                     </select>
                 </div>

@@ -5,55 +5,50 @@ interface FilterPanelProps {
     geoFilters: string[];
     facilityTypeFilters: string[];
     selectedGeo: string;
-    setSelectedGeo: (val: string) => void;
+    setSelectedGeo: (v: string) => void;
     selectedFacilityType: string;
-    setSelectedFacilityType: (val: string) => void;
+    setSelectedFacilityType: (v: string) => void;
     isLoading: boolean;
 }
 
 const FilterPanel: React.FC<FilterPanelProps> = ({
-    geoFilters,
-    facilityTypeFilters,
-    selectedGeo,
-    setSelectedGeo,
-    selectedFacilityType,
-    setSelectedFacilityType,
+    geoFilters, facilityTypeFilters,
+    selectedGeo, setSelectedGeo,
+    selectedFacilityType, setSelectedFacilityType,
     isLoading
 }) => {
     return (
-        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-md">
-            <div className="flex items-center gap-3 mb-5 border-b border-gray-100 pb-3">
-                <Filter className="w-6 h-6 text-black" />
-                <h2 className="text-xl font-black text-black tracking-tight">Data Filters</h2>
+        <div className="bg-[#111111] border border-white/10 rounded-2xl p-5">
+            <div className="flex items-center gap-2 mb-4">
+                <Filter className="w-4 h-4 text-[#00ff84]" />
+                <h3 className="text-white font-bold text-sm uppercase tracking-wider">Data Filters</h3>
             </div>
-
-            <div className="space-y-5">
+            <div className="space-y-3">
                 <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Geography Region</label>
+                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1.5">Geography Region</label>
                     <select
-                        className="w-full bg-[#f0f2f5] border-2 border-transparent text-black font-semibold rounded-xl focus:ring-0 focus:border-black block p-3.5 outline-none transition-all disabled:opacity-50 appearance-none cursor-pointer"
                         value={selectedGeo}
                         onChange={(e) => setSelectedGeo(e.target.value)}
                         disabled={isLoading}
+                        className="w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#00ff84] focus:ring-1 focus:ring-[#00ff84] transition disabled:opacity-50 cursor-pointer"
                     >
-                        <option value="" className="font-semibold">All Regions</option>
+                        <option value="" className="bg-[#111111]">All Regions</option>
                         {geoFilters.map((geo) => (
-                            <option key={`geo-${geo}`} value={geo} className="font-semibold">{geo}</option>
+                            <option key={geo} value={geo} className="bg-[#111111]">{geo}</option>
                         ))}
                     </select>
                 </div>
-
                 <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Facility Type</label>
+                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1.5">Facility Type</label>
                     <select
-                        className="w-full bg-[#f0f2f5] border-2 border-transparent text-black font-semibold rounded-xl focus:ring-0 focus:border-black block p-3.5 outline-none transition-all disabled:opacity-50 appearance-none cursor-pointer"
                         value={selectedFacilityType}
                         onChange={(e) => setSelectedFacilityType(e.target.value)}
                         disabled={isLoading}
+                        className="w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#00ff84] focus:ring-1 focus:ring-[#00ff84] transition disabled:opacity-50 cursor-pointer"
                     >
-                        <option value="" className="font-semibold">All Facility Types</option>
+                        <option value="" className="bg-[#111111]">All Facility Types</option>
                         {facilityTypeFilters.map((type) => (
-                            <option key={`fac-${type}`} value={type} className="font-semibold">{type}</option>
+                            <option key={type} value={type} className="bg-[#111111]">{type}</option>
                         ))}
                     </select>
                 </div>
