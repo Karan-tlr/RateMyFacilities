@@ -19,8 +19,7 @@ build_backend:
   script:
     - cd backend
     - chmod +x gradlew
-    # Avoid bootJar since there is no main class yet
-    - ./gradlew clean assemble -x test -x bootJar
+    - ./gradlew clean assemble -x test
   artifacts:
     when: always
     paths:
@@ -54,13 +53,24 @@ test_backend:
   script:
     - cd backend
     - chmod +x gradlew
-    - ./gradlew test jacocoTestReport
+    - ./gradlew clean build test
+    - ./gradlew jacocoTestReport
+  after_script:
+    - cd backend
+    - echo "=== Backend Test Coverage ==="
+    - cat build/reports/jacoco/test/html/index.html | grep -A 1 "Total" || echo "Coverage report not found"
   artifacts:
     when: always
+    reports:
+      junit: backend/build/test-results/test/TEST-*.xml
+      coverage_report:
+        coverage_format: jacoco
+        path: backend/build/reports/jacoco/test/jacocoTestReport.xml
     paths:
       - backend/build/reports/tests/test/
       - backend/build/test-results/test/
       - backend/build/reports/jacoco/test/
+  coverage: '/Total.*?([0-9]{1,3})%/'
   cache:
     key: "${CI_PROJECT_NAME}-gradle"
     paths:
