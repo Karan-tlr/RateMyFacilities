@@ -1,0 +1,77 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant Browser as Browser (:3000)
+    participant FE as Frontend React App
+    participant Hook as useScatterData
+    participant API as api.ts (Axios)
+    participant C as ScatterplotController
+    participant S as ScatterplotService
+    participant R as ScatterplotRepository
+    participant DB as MariaDB
+
+    User->>Browser: Open RateMyFacilities/openacess
+    Browser->>FE: Load UI from frontend container on :3000
+    FE->>Hook: Initialize scatterplot state
+    par Initial variables load
+        Hook->>API: GET /api/scatterplot/variables
+        API->>C: Proxy via package.json -> http://backend:8080
+        C->>S: getVariables()
+        S->>R: distinct variable metadata / allowed values logic
+        R->>DB: JPA read
+        DB-->>R: result set
+        R-->>S: data
+        S-->>C: response
+        C-->>API: 200 OK
+        API-->>Hook: variables
+    and Initial geo filters load
+        Hook->>API: GET /api/scatterplot/filters/geo
+        API->>C: /filters/geo
+        C->>S: getGeoFilters()
+        S->>R: distinct geo query
+        R->>DB: JPA read
+        DB-->>R: result set
+        R-->>S: data
+        S-->>C: response
+        C-->>API: 200 OK
+        API-->>Hook: geo filters
+    and Initial facility filters load
+        Hook->>API: GET /api/scatterplot/filters/facility-type
+        API->>C: /filters/facility-type
+        C->>S: getFacilityTypeFilters()
+        S->>R: distinct facility query
+        R->>DB: JPA read
+        DB-->>R: result set
+        R-->>S: data
+        S-->>C: response
+        C-->>API: 200 OK
+        API-->>Hook: facility filters
+    end
+
+    Hook-->>FE: Populate controls + default state
+    FE-->>Browser: Render Header, ControlPanel, FilterPanel, ScatterPlotChart
+
+    User->>FE: Change x/y variables or filters
+    FE->>Hook: Update selection state
+    Hook->>API: GET /api/scatterplot/points?x=...&y=...&geo=...&facilityType=...
+    API->>C: /points
+    C->>S: getPoints(x,y,geo,facilityType)
+    S->>S: Validate allowed vars\nref_date | value_pct | condition_rating
+    S->>S: Map condition_rating text -> ordinal\n(Very poor=1 ... Very good=5)
+    alt geo and facilityType both present
+        S->>R: findByGeoAndFacilityType(...)
+    else only geo present
+        S->>R: findByGeo(...)
+    else only facilityType present
+        S->>R: findByFacilityType(...)
+    else no optional filters
+        S->>R: read matching dataset
+    end
+    R->>DB: JPA read from statcan_34100180_condition_raw
+    DB-->>R: rows
+    R-->>S: entities
+    S-->>C: DTO list { geo, x, y }
+    C-->>API: 200 OK JSON
+    API-->>Hook: scatterplot points
+    Hook-->>FE: Updated chart data
+    FE-->>Browser: Re-render ScatterPlotChart

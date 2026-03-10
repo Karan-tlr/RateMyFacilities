@@ -1,0 +1,91 @@
+flowchart LR
+    subgraph Client["Client"]
+        U["User"]
+        B["Web Browser<br/>Accesses UI on :3000"]
+    end
+
+    subgraph Frontend["Frontend"]
+        FEc["Frontend Container<br/>Docker: frontend/dockerfile<br/>Node 18 • npm start<br/>Exposes :3000"]
+
+        subgraph FEApp["React + TypeScript App"]
+            App["App.tsx<br/>Orchestrates UI"]
+            Header["Header"]
+            ControlPanel["ControlPanel"]
+            FilterPanel["FilterPanel"]
+            ScatterPlotChart["ScatterPlotChart<br/>Custom canvas rendering"]
+            Hook["useScatterData<br/>State + data fetching"]
+            Api["api.ts<br/>Axios base path:<br/>/api/scatterplot"]
+        end
+    end
+
+    subgraph Backend["Backend"]
+        BEc["Backend Container<br/>Docker: backend/Dockerfile<br/>Gradle 8.5 + JDK17 build<br/>Temurin 17 JRE runtime<br/>Exposes :8080"]
+
+        subgraph BELayers["Spring Boot Layered Architecture"]
+            Controller["ScatterplotController<br/>Base path: /api/scatterplot<br/>Endpoints:<br/>/variables<br/>/filters/geo<br/>/filters/facility-type<br/>/points"]
+            Service["ScatterplotService<br/>Validates variables:<br/>ref_date, value_pct, condition_rating<br/>Maps condition_rating text -> ordinal<br/>Chooses repository query by optional filters<br/>Returns DTOs: { geo, x, y }"]
+            Repository["ScatterplotRepository<br/>Spring Data JPA<br/>Queries:<br/>findByGeo<br/>findByFacilityType<br/>findByGeoAndFacilityType<br/>distinct geo/facility queries"]
+            Entity["ScatterplotData Entity<br/>Mapped to table:<br/>statcan_34100180_condition_raw"]
+            Config["Config<br/>Datasource: ${DB_ADDRESS}/template_db<br/>Env creds: DB_USER, DB_PASSWORD<br/>Swagger UI: /api/docs.html"]
+        end
+    end
+
+    subgraph Database["Database"]
+        DBc["MariaDB Container<br/>Docker: database/Dockerfile<br/>Exposes :3306"]
+        Init1["01_setup.sql<br/>Creates table:<br/>statcan_34100180_condition_raw<br/>Creates view:<br/>v_condition_poor_by_region"]
+        Init2["02_load_34100180.sql<br/>Loads CSV:<br/>34100180.csv"]
+        DB[("MariaDB / template_db")]
+        Vol[("Persistent Volume<br/>mariadb_data")]
+    end
+
+    subgraph Networking["Docker Networking"]
+        Compose["compose.yaml<br/>Services: frontend, backend, database"]
+        N1["Network<br/>backend-frontend"]
+        N2["Network<br/>backend-database"]
+        Env["Environment<br/>backend:<br/>DB_ADDRESS=jdbc:mysql://database:3306<br/>DB_USER=root<br/>DB_PASSWORD=pwd<br/><br/>frontend:<br/>BACKEND_PROXY=http://backend:8080"]
+        Depends["Startup / Dependency<br/>backend depends on database healthcheck"]
+        Notes["Notes<br/>No auth/authorization layer<br/>compose.test.yaml references missing backend/Dockerfile.test<br/>README tech stack partly outdated"]
+    end
+
+    U -->|"Uses browser UI"| B
+    B -->|"HTTP :3000"| FEc
+
+    FEc -->|"Runs React app"| App
+    App --> Header
+    App --> ControlPanel
+    App --> FilterPanel
+    App --> ScatterPlotChart
+    App --> Hook
+    Hook --> Api
+
+    Api -->|"GET /api/scatterplot/variables"| Controller
+    Api -->|"GET /api/scatterplot/filters/geo"| Controller
+    Api -->|"GET /api/scatterplot/filters/facility-type"| Controller
+    Api -->|"GET /api/scatterplot/points?x=...&y=...&geo=...&facilityType=..."| Controller
+
+    Controller -->|"Delegates request handling"| Service
+    Service -->|"JPA read: distinct variables / filters / points"| Repository
+    Repository -->|"Maps records via JPA entity"| Entity
+    Entity -->|"Table mapping"| DB
+    Config -->|"Configures datasource + Swagger"| Controller
+    Config -->|"DB connection settings"| Repository
+
+    Init1 -->|"SQL init"| DB
+    Init2 -->|"CSV load into table"| DB
+    DB --> Vol
+
+    Compose --> N1
+    Compose --> N2
+    Compose --> Env
+    Compose --> Depends
+    Compose --> Notes
+
+    FEc ---|"Attached"| N1
+    BEc ---|"Attached"| N1
+    BEc ---|"Attached"| N2
+    DBc ---|"Attached"| N2
+
+    Env --> BEc
+    Env --> FEc
+    Depends --> BEc
+    DBc -->|"Hosts"| DB
