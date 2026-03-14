@@ -45,14 +45,14 @@ COPY build.gradle ./
 # Warm Gradle cache so the wrapper doesn’t re-download each build
 RUN sed -i 's/\r$//' gradlew && chmod +x gradlew
 RUN --mount=type=cache,target=/home/gradle/.gradle \
-    ./gradlew --no-daemon --version
+    gradle --no-daemon --version
 
 #checkstyle config files
 COPY config config
 # Bring in sources and build
 COPY src src
 RUN --mount=type=cache,target=/home/gradle/.gradle \
-    ./gradlew --no-daemon checkstyleMain checkstyleTest bootJar
+    gradle --no-daemon checkstyleMain checkstyleTest bootJar
 
 ##########
 # Runtime (multi-arch)
