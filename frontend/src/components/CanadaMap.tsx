@@ -149,22 +149,35 @@ const CanadaMap: React.FC<CanadaMapProps> = ({
                                     className={!isLoading ? 'cursor-pointer' : 'cursor-not-allowed'}
                                     onClick={() => handleRegionActivation(region.code)}
                                 />
-                                <text
-                                    x={region.labelX}
-                                    y={region.labelY}
-                                    textAnchor="middle"
-                                    dominantBaseline="middle"
-                                    fontSize="14"
-                                    fontWeight="700"
-                                    fill={isSelected ? '#06120d' : '#d4d4d4'}
-                                    stroke={isSelected ? '#06120d' : '#0d0d0d'}
-                                    strokeWidth="3"
-                                    paintOrder="stroke"
-                                    className={!isLoading ? 'select-none cursor-pointer' : 'select-none'}
+                                <g
+                                    className={`transition-all duration-200 ${!isLoading ? 'cursor-pointer hover:opacity-80' : 'cursor-not-allowed'}`}
                                     onClick={() => handleRegionActivation(region.code)}
                                 >
-                                    {region.code}
-                                </text>
+                                    <rect
+                                        x={region.labelX - 16}
+                                        y={region.labelY - 10}
+                                        width="32"
+                                        height="20"
+                                        rx="10"
+                                        fill={isSelected ? '#00ff84' : 'rgba(15, 15, 15, 0.8)'}
+                                        stroke={isSelected ? '#00ff84' : 'rgba(255, 255, 255, 0.15)'}
+                                        strokeWidth="1"
+                                        className="transition-colors"
+                                    />
+                                    <text
+                                        x={region.labelX}
+                                        y={region.labelY}
+                                        textAnchor="middle"
+                                        dominantBaseline="middle"
+                                        fontSize="10"
+                                        fontWeight="900"
+                                        fill={isSelected ? '#06120d' : '#ffffff'}
+                                        className="select-none pointer-events-none font-sans"
+                                        style={{ fontFamily: "'Inter', sans-serif" }}
+                                    >
+                                        {region.code}
+                                    </text>
+                                </g>
                             </g>
                         );
                     })}
