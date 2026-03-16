@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import axios from 'axios';
+import App from '../App';
 
 // Mock axios so the useScatterData hook doesn't make real calls
 jest.mock('axios');
@@ -30,8 +31,6 @@ HTMLCanvasElement.prototype.getContext = jest.fn().mockReturnValue({
     translate: jest.fn(),
     rotate: jest.fn(),
 });
-
-import App from '../App';
 
 describe('App', () => {
     beforeEach(() => {

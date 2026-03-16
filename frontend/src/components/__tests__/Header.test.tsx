@@ -13,7 +13,7 @@ describe('Header', () => {
 
     it('renders inside a header element', () => {
         render(<Header />);
-        const headerEl = document.querySelector('header');
-        expect(headerEl).toBeInTheDocument();
+        // 'banner' is the ARIA role for <header>
+        expect(screen.getByRole('banner')).toBeInTheDocument();
     });
 });
