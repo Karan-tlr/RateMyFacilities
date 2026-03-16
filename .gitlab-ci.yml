@@ -110,6 +110,7 @@ test_frontend:
     - npm ci
   script:
     - CI=true npm test -- --coverage --watch=false --passWithNoTests --maxWorkers=1 --forceExit
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
   artifacts:
     when: always
     paths:
