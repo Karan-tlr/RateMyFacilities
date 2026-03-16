@@ -1,18 +1,35 @@
-import React from 'react';
+import React, { useCallback, useRef } from 'react';
 import './index.css';
 import Header from './components/Header';
 import ControlPanel from './components/ControlPanel';
 import FilterPanel from './components/FilterPanel';
 import ScatterPlotChart from './components/ScatterPlotChart';
+import CanadaMap from './components/CanadaMap';
 import { useScatterData } from './hooks/useScatterData';
 
 const App: React.FC = () => {
+    const scatterplotSectionRef = useRef<HTMLDivElement>(null);
     const {
         variables, geoFilters, facilityTypeFilters, points,
         xVar, setXVar, yVar, setYVar,
         selectedGeo, setSelectedGeo, selectedFacilityType, setSelectedFacilityType,
         isLoadingFilters, isLoadingPoints, error
     } = useScatterData();
+
+    const handleRegionSelect = useCallback(() => {
+        window.requestAnimationFrame(() => {
+            const scatterplotSection = scatterplotSectionRef.current;
+            if (!scatterplotSection) {
+                return;
+            }
+
+            scatterplotSection.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+            scatterplotSection.focus({ preventScroll: true });
+        });
+    }, []);
 
     return (
         <div className="min-h-screen flex flex-col bg-[#0a0a0a] font-sans">
@@ -58,12 +75,31 @@ const App: React.FC = () => {
                     />
                 </div>
 
+                <CanadaMap
+                    geoFilters={geoFilters}
+                    selectedGeo={selectedGeo}
+                    setSelectedGeo={setSelectedGeo}
+                    onRegionSelect={handleRegionSelect}
+                    isLoading={isLoadingFilters}
+                />
+
                 {/* Chart card */}
-                <div className="bg-[#111111] rounded-2xl border border-white/10 p-6">
+                <div
+                    ref={scatterplotSectionRef}
+                    className={`bg-[#111111] rounded-2xl border p-6 outline-none scroll-mt-24 ${
+                        selectedGeo ? 'border-[#00ff84]/60 ring-1 ring-[#00ff84]/30' : 'border-white/10'
+                    }`}
+                    aria-label="Scatterplot results"
+                    tabIndex={-1}
+                >
                     <div className="flex justify-between items-center mb-6">
                         <div>
                             <h2 className="text-xl font-black text-white">Facility Visualization</h2>
-                            <p className="text-gray-500 text-sm mt-0.5">Scatterplot of selected variables</p>
+                            <p className="text-gray-500 text-sm mt-0.5">
+                                {selectedGeo
+                                    ? `Scatterplot for ${selectedGeo}`
+                                    : 'Scatterplot of selected variables'}
+                            </p>
                         </div>
                         <div className="flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full bg-[#00ff84] animate-pulse"></div>
