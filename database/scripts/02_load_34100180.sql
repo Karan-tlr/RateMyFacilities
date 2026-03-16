@@ -4,7 +4,7 @@ LOAD DATA INFILE '/tmp/34100180.csv'
 INTO TABLE statcan_34100180_condition_raw
 FIELDS TERMINATED BY ','
 ENCLOSED BY '"'
-LINES TERMINATED BY '\r\n'
+LINES TERMINATED BY '\n'
 IGNORE 1 LINES
 (ref_date, geo, dguid, facility_type, condition_rating, uom, uom_id,
  scalar_factor, scalar_id, vector_code, coordinate, @value_pct,
