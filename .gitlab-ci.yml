@@ -109,7 +109,7 @@ test_frontend:
     - cd frontend
     - npm ci
   script:
-    - CI=true npm test -- --coverage --watch=false --passWithNoTests
+    - CI=true npm test -- --coverage --watch=false --passWithNoTests --maxWorkers=1 --forceExit
   artifacts:
     when: always
     paths:
