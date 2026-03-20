@@ -10,10 +10,10 @@ import { useScatterData } from './hooks/useScatterData';
 const App: React.FC = () => {
     const scatterplotSectionRef = useRef<HTMLDivElement>(null);
     const {
-        variables, geoFilters, facilityTypeFilters, points,
+        variables, geoFilters, facilityTypeFilters, points, provinceSummaries,
         xVar, setXVar, yVar, setYVar,
         selectedGeo, setSelectedGeo, selectedFacilityType, setSelectedFacilityType,
-        isLoadingFilters, isLoadingPoints, error
+        isLoadingFilters, isLoadingPoints, isLoadingProvinceSummaries, error
     } = useScatterData();
 
     const handleRegionSelect = useCallback(() => {
@@ -77,10 +77,11 @@ const App: React.FC = () => {
 
                 <CanadaMap
                     geoFilters={geoFilters}
+                    provinceSummaries={provinceSummaries}
                     selectedGeo={selectedGeo}
                     setSelectedGeo={setSelectedGeo}
                     onRegionSelect={handleRegionSelect}
-                    isLoading={isLoadingFilters}
+                    isLoading={isLoadingFilters || isLoadingProvinceSummaries}
                 />
 
                 {/* Chart card */}
