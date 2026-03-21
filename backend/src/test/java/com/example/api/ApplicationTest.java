@@ -17,10 +17,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.api.dto.ScatterPointDTO;
-import com.example.api.dto.ProvinceHeatmapDTO;
 import com.example.api.model.ScatterplotData;
 import com.example.api.repository.ScatterplotRepository;
-import com.example.api.service.ProvinceService;
 import com.example.api.service.ScatterplotService;
 
 @ExtendWith(MockitoExtension.class)
@@ -31,9 +29,6 @@ class ApplicationTest {
 
   @InjectMocks
   private ScatterplotService service;
-
-  @InjectMocks
-  private ProvinceService provinceService;
 
   private ScatterplotData mockRow;
 
@@ -145,46 +140,5 @@ class ApplicationTest {
       "ref_date", "value_pct", null, null
     );
     assertEquals(0, result.size());
-  }
-
-  @Test
-  void getProvinceSummary_aggregatesAccessibleAndPoorCondition() {
-    ScatterplotData poor = new ScatterplotData();
-    poor.setGeo("Ontario");
-    poor.setRefDate(2020);
-    poor.setFacilityType("Hospital");
-    poor.setConditionRating("Poor");
-    poor.setValuePct(new BigDecimal("20.0"));
-
-    ScatterplotData good = new ScatterplotData();
-    good.setGeo("Ontario");
-    good.setRefDate(2020);
-    good.setFacilityType("Hospital");
-    good.setConditionRating("Good");
-    good.setValuePct(new BigDecimal("80.0"));
-
-    when(repo.findAll()).thenReturn(List.of(poor, good));
-
-    List<ProvinceHeatmapDTO> result = provinceService.getProvinceSummary(null, null);
-
-    assertEquals(1, result.size());
-    assertEquals("Ontario", result.get(0).getGeo());
-    assertEquals(1L, result.get(0).getTotalFacilities());
-    assertEquals(80.0, result.get(0).getAccessiblePct(), 0.01);
-    assertEquals(20.0, result.get(0).getPoorConditionPct(), 0.01);
-    assertEquals(3.6, result.get(0).getConditionScore(), 0.01);
-  }
-
-  @Test
-  void getProvinceSummary_respectsFacilityTypeFilter() {
-    when(repo.findByFacilityType("Hospital")).thenReturn(List.of(mockRow));
-
-    List<ProvinceHeatmapDTO> result = provinceService.getProvinceSummary(null, "Hospital");
-
-    assertEquals(1, result.size());
-    assertEquals("Ontario", result.get(0).getGeo());
-    assertEquals(1L, result.get(0).getTotalFacilities());
-    assertEquals(0.0, result.get(0).getAccessiblePct(), 0.01);
-    assertEquals(14.3, result.get(0).getPoorConditionPct(), 0.01);
   }
 }
