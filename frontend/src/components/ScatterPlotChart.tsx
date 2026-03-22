@@ -199,15 +199,17 @@ const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabe
     }
 
     return (
-        <div ref={containerRef} className="relative h-[500px] w-full mt-4">
+        <div ref={containerRef} data-testid="scatterplot-container" className="relative h-[500px] w-full mt-4">
             <canvas
                 ref={canvasRef}
+                data-testid="scatterplot-canvas"
                 className="w-full h-full"
                 onMouseMove={handleMouseMove}
                 onMouseLeave={() => { if (tooltipRef.current) tooltipRef.current.style.display = 'none'; }}
             />
             <div
                 ref={tooltipRef}
+                data-testid="scatterplot-tooltip"
                 style={{ display: 'none', position: 'absolute', pointerEvents: 'none' }}
                 className="bg-white p-3 border border-gray-200 shadow-lg rounded-lg text-sm text-gray-600 max-w-xs z-50"
             />

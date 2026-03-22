@@ -60,12 +60,11 @@ describe('ScatterPlotChart', () => {
     });
 
     it('updates tooltip on mouse move', () => {
-        const { container } = render(
+        render(
             <ScatterPlotChart data={sampleData} xLabel="Year" yLabel="Value (%)" isLoading={false} />
         );
         
-        const canvas = container.querySelector('canvas');
-        if (!canvas) throw new Error('Canvas not found');
+        const canvas = screen.getByTestId('scatterplot-canvas') as HTMLCanvasElement;
 
         // Mock getBoundingClientRect
         canvas.getBoundingClientRect = jest.fn().mockReturnValue({
@@ -76,7 +75,7 @@ describe('ScatterPlotChart', () => {
         });
 
         // Mock container dimensions
-        const chartContainer = container.firstChild as HTMLElement;
+        const chartContainer = screen.getByTestId('scatterplot-container');
         Object.defineProperty(chartContainer, 'clientWidth', { value: 500 });
         Object.defineProperty(chartContainer, 'clientHeight', { value: 500 });
 
@@ -87,20 +86,17 @@ describe('ScatterPlotChart', () => {
         });
 
         // Tooltip should be updated (even if not visible, the logic should run)
-        const tooltip = container.querySelector('div[style*="position: absolute"]');
+        const tooltip = screen.getByTestId('scatterplot-tooltip');
         expect(tooltip).toBeInTheDocument();
     });
 
     it('hides tooltip on mouse leave', () => {
-        const { container } = render(
+        render(
             <ScatterPlotChart data={sampleData} xLabel="Year" yLabel="Value (%)" isLoading={false} />
         );
         
-        const canvas = container.querySelector('canvas');
-        if (!canvas) throw new Error('Canvas not found');
-
-        const tooltip = container.querySelector('div[style*="position: absolute"]') as HTMLElement;
-        if (!tooltip) throw new Error('Tooltip not found');
+        const canvas = screen.getByTestId('scatterplot-canvas');
+        const tooltip = screen.getByTestId('scatterplot-tooltip') as HTMLElement;
 
         // Show tooltip first
         tooltip.style.display = 'block';
