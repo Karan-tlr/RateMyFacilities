@@ -10,5 +10,8 @@ IGNORE 1 LINES
  scalar_factor, scalar_id, vector_code, coordinate, @value_pct,
  status, symbol, terminated_flag, @decimals)
 SET
-  value_pct = NULLIF(@value_pct, ''),
-  decimals = NULLIF(REPLACE(@decimals, CHAR(13), ''), '');
+	value_pct = NULLIF(TRIM(@value_pct), ''),
+	decimals = CASE
+		WHEN TRIM(@decimals) REGEXP '^[0-9]+$' THEN CAST(TRIM(@decimals) AS UNSIGNED)
+		ELSE NULL
+	END;
