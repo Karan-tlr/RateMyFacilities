@@ -57,7 +57,7 @@ RUN --mount=type=cache,target=/home/gradle/.gradle \
 ##########
 # Runtime (multi-arch)
 ##########
-FROM eclipse-temurin:17-jre-jammy
+FROM amazoncorretto:17-alpine
 WORKDIR /app
 COPY --from=build /app/build/libs/notes-app-1.0.jar app.jar
 EXPOSE 8080
