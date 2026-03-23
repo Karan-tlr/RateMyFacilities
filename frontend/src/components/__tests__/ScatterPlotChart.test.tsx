@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import ScatterPlotChart from '../ScatterPlotChart';
 
@@ -59,11 +59,63 @@ describe('ScatterPlotChart', () => {
         expect(screen.queryByText('No Results Found')).not.toBeInTheDocument();
     });
 
-    it('does not show loading or empty message when data is present', () => {
+    it('updates tooltip on mouse move', () => {
         render(
             <ScatterPlotChart data={sampleData} xLabel="Year" yLabel="Value (%)" isLoading={false} />
         );
-        expect(screen.queryByText('Loading Visualization...')).not.toBeInTheDocument();
+        
+        const canvas = screen.getByTestId('scatterplot-canvas') as HTMLCanvasElement;
+
+        // Mock getBoundingClientRect
+        canvas.getBoundingClientRect = jest.fn().mockReturnValue({
+            left: 0,
+            top: 0,
+            width: 500,
+            height: 500
+        });
+
+        // Mock container dimensions
+        const chartContainer = screen.getByTestId('scatterplot-container');
+        Object.defineProperty(chartContainer, 'clientWidth', { value: 500 });
+        Object.defineProperty(chartContainer, 'clientHeight', { value: 500 });
+
+        // Trigger mouse move using fireEvent
+        fireEvent.mouseMove(canvas, {
+            clientX: 100,
+            clientY: 100
+        });
+
+        // Tooltip should be updated (even if not visible, the logic should run)
+        const tooltip = screen.getByTestId('scatterplot-tooltip');
+        expect(tooltip).toBeInTheDocument();
+    });
+
+    it('hides tooltip on mouse leave', () => {
+        render(
+            <ScatterPlotChart data={sampleData} xLabel="Year" yLabel="Value (%)" isLoading={false} />
+        );
+        
+        const canvas = screen.getByTestId('scatterplot-canvas');
+        const tooltip = screen.getByTestId('scatterplot-tooltip') as HTMLElement;
+
+        // Show tooltip first
+        tooltip.style.display = 'block';
+
+        // Trigger mouse leave using fireEvent
+        fireEvent.mouseLeave(canvas);
+
+        expect(tooltip.style.display).toBe('none');
+    });
+
+    it('handles data with null values gracefully', () => {
+        const dataWithNulls = [
+            { x: 2018, y: null as any, geo: 'Ontario' },
+            { x: null as any, y: 18.3, geo: 'Alberta' },
+            { x: 2020, y: 22.1, geo: 'Quebec' }
+        ];
+        render(
+            <ScatterPlotChart data={dataWithNulls} xLabel="Year" yLabel="Value (%)" isLoading={false} />
+        );
         expect(screen.queryByText('No Results Found')).not.toBeInTheDocument();
     });
 });

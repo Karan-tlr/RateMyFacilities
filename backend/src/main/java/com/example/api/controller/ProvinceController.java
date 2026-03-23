@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.api.dto.ProvinceScoreDTO;
 import com.example.api.dto.ProvinceHeatmapDTO;
 import com.example.api.service.ProvinceService;
 
@@ -18,6 +19,13 @@ public class ProvinceController {
 
     public ProvinceController(ProvinceService provinceService) {
         this.provinceService = provinceService;
+    }
+
+    //GET /api/provinces/scores
+    // Returns average score per province for map coloring
+    @RequestMapping("/scores")
+    public List<ProvinceScoreDTO> getProvinceScores(){
+        return provinceService.getAverageScoreByProvince();
     }
 
     @GetMapping("/summary")

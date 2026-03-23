@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import com.example.api.dto.ProvinceScoreDTO;
 import com.example.api.model.ScatterplotData;
 
 @Repository
@@ -21,4 +22,21 @@ public interface ScatterplotRepository extends JpaRepository<ScatterplotData, Lo
   @Query("SELECT DISTINCT s.facilityType FROM ScatterplotData s ORDER BY s.facilityType")
   List<String> findDistinctFacilityType();
 
+  @Query("""
+      Select new com.example.api.dto.ProvinceScoreDTO(
+        s.geo,
+        AVG(CASE s.conditionRating
+          WHEN 'Very poor' THEN 1.0
+          WHEN 'Poor' THEN 2.0
+          WHEN 'Fair' THEN 3.0
+          WHEN 'Good' THEN 4.0
+          WHEN 'Very good' THEN 5.0
+          ELSE 0.0
+        End)
+    )
+    FROM ScatterplotData s
+    GROUP BY s.geo
+    ORDER BY s.geo
+    """)
+  List<ProvinceScoreDTO> findAverageScoreByProvince();
 }
