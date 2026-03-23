@@ -91,7 +91,15 @@ describe('CanadaMap', () => {
     it('renders the map UI', () => {
         renderCanadaMap();
 
-        expect(screen.getByText(/Canada/i)).toBeInTheDocument();
+        expect(
+            screen.getByText(/Provincial Accessibility Heatmap/i)
+        ).toBeInTheDocument();
+
+        expect(
+            screen.getByRole('img', {
+                name: /Interactive heatmap of Canada by province and territory/i
+            })
+        ).toBeInTheDocument();
     });
 
     it('renders province or territory paths as interactive elements', () => {
