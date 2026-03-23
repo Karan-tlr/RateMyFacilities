@@ -46,7 +46,7 @@ services:  # Defines the services that make up the application
   frontend:  # The React frontend service
     build: ./frontend  # Builds the Docker image from the Dockerfile in the './react' directory
     ports:
-      - "3000:3000"  # Exposes port 3000 on the host and maps it to port 3000 in the container
+      - "3000:80"  # Exposes port 3000 on the host and maps it to port 3000 in the container
     environment:  # Environment variable for the React service
       - BACKEND_PROXY=http://backend:8080  # The URL to the backend Spring service
     networks:  # Network the React service is connected to
