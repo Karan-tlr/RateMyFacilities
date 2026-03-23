@@ -4,6 +4,8 @@ import {
     fetchGeoFilters,
     fetchFacilityTypeFilters,
     fetchScatterPoints,
+    fetchProvinceSummaries,
+    ProvinceSummary,
     ScatterPoint
 } from '../services/api';
 
@@ -21,10 +23,12 @@ export const useScatterData = () => {
 
     // Primary Data State
     const [points, setPoints] = useState<ScatterPoint[]>([]);
+    const [provinceSummaries, setProvinceSummaries] = useState<ProvinceSummary[]>([]);
 
     // Loading and Error State
     const [isLoadingFilters, setIsLoadingFilters] = useState<boolean>(true);
     const [isLoadingPoints, setIsLoadingPoints] = useState<boolean>(true);
+    const [isLoadingProvinceSummaries, setIsLoadingProvinceSummaries] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
 
     // Initial load of dropdowns/options
@@ -73,12 +77,32 @@ export const useScatterData = () => {
         loadPoints();
     }, [loadPoints]);
 
+    const loadProvinceSummaries = useCallback(async () => {
+        setIsLoadingProvinceSummaries(true);
+        try {
+            const data = await fetchProvinceSummaries(
+                selectedGeo || undefined,
+                selectedFacilityType || undefined
+            );
+            setProvinceSummaries(data);
+        } catch (e) {
+            setError((currentError) => currentError || 'Failed to fetch province heatmap data.');
+        } finally {
+            setIsLoadingProvinceSummaries(false);
+        }
+    }, [selectedGeo, selectedFacilityType]);
+
+    useEffect(() => {
+        loadProvinceSummaries();
+    }, [loadProvinceSummaries]);
+
     return {
         // Data
         variables,
         geoFilters,
         facilityTypeFilters,
         points,
+        provinceSummaries,
         // Selections
         xVar, setXVar,
         yVar, setYVar,
@@ -87,6 +111,7 @@ export const useScatterData = () => {
         // Status
         isLoadingFilters,
         isLoadingPoints,
+        isLoadingProvinceSummaries,
         error
     };
 };

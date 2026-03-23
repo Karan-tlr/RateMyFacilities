@@ -3,7 +3,8 @@ import {
     fetchVariables,
     fetchGeoFilters,
     fetchFacilityTypeFilters,
-    fetchScatterPoints
+    fetchScatterPoints,
+    fetchProvinceSummaries
 } from '../api';
 
 // Mock axios so we don't make real HTTP calls
@@ -11,7 +12,14 @@ jest.mock('axios');
 const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 describe('API service', () => {
+    let consoleErrorSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+        consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    });
+
     afterEach(() => {
+        consoleErrorSpy.mockRestore();
         jest.clearAllMocks();
     });
 
@@ -103,5 +111,25 @@ describe('API service', () => {
         mockedAxios.get.mockRejectedValueOnce(new Error('bad request'));
 
         await expect(fetchScatterPoints()).rejects.toThrow('bad request');
+    });
+
+    it('fetchProvinceSummaries sends filters when provided', async () => {
+        mockedAxios.get.mockResolvedValueOnce({ data: [] });
+
+        await fetchProvinceSummaries('Ontario', 'Hospital');
+
+        expect(mockedAxios.get).toHaveBeenCalledWith('/api/provinces/summary', {
+            params: { geo: 'Ontario', facilityType: 'Hospital' }
+        });
+    });
+
+    it('fetchProvinceSummaries omits empty filters', async () => {
+        mockedAxios.get.mockResolvedValueOnce({ data: [] });
+
+        await fetchProvinceSummaries();
+
+        expect(mockedAxios.get).toHaveBeenCalledWith('/api/provinces/summary', {
+            params: {}
+        });
     });
 });

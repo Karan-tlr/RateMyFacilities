@@ -13,6 +13,14 @@ export interface ScatterPoint {
     status?: string;
 }
 
+export interface ProvinceSummary {
+    geo: string;
+    totalFacilities: number;
+    accessiblePct: number;
+    poorConditionPct: number;
+    conditionScore: number;
+}
+
 export const fetchVariables = async (): Promise<Record<string, string>> => {
     try {
         const response = await axios.get<Record<string, string>>(`${API_BASE}/variables`);
@@ -58,6 +66,23 @@ export const fetchScatterPoints = async (
         return response.data;
     } catch (error) {
         console.error('Failed to fetch scatter points', error);
+        throw error;
+    }
+};
+
+export const fetchProvinceSummaries = async (
+    geoFilter?: string,
+    facilityTypeFilter?: string
+): Promise<ProvinceSummary[]> => {
+    try {
+        const params: Record<string, string> = {};
+        if (geoFilter) params.geo = geoFilter;
+        if (facilityTypeFilter) params.facilityType = facilityTypeFilter;
+
+        const response = await axios.get<ProvinceSummary[]>('/api/provinces/summary', { params });
+        return response.data;
+    } catch (error) {
+        console.error('Failed to fetch province summaries', error);
         throw error;
     }
 };

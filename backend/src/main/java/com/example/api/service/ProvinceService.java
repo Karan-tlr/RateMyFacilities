@@ -8,8 +8,8 @@ import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
-import com.example.api.dto.ProvinceScoreDTO;
 import com.example.api.dto.ProvinceHeatmapDTO;
+import com.example.api.dto.ProvinceScoreDTO;
 import com.example.api.model.ScatterplotData;
 import com.example.api.repository.ScatterplotRepository;
 
@@ -30,7 +30,7 @@ public class ProvinceService {
         this.repo = repo;
     }
 
-    public List<ProvinceScoreDTO> getAverageScoreByProvince(){
+    public List<ProvinceScoreDTO> getAverageScoreByProvince() {
         return repo.findAverageScoreByProvince();
     }
 

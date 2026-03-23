@@ -34,7 +34,7 @@ HTMLCanvasElement.prototype.getContext = jest.fn().mockReturnValue({
 
 describe('App', () => {
     beforeEach(() => {
-        // Stub the three initial API calls that useScatterData makes on mount
+        // Stub the API calls that useScatterData makes on mount
         mockedAxios.get.mockImplementation((url: string) => {
             if (url.includes('/variables')) {
                 return Promise.resolve({ data: { ref_date: 'Year', value_pct: 'Value (%)' } });
@@ -48,6 +48,11 @@ describe('App', () => {
             if (url.includes('/points')) {
                 return Promise.resolve({ data: [{ x: 2020, y: 14.3, geo: 'Ontario' }] });
             }
+            if (url.includes('/provinces/summary')) {
+                return Promise.resolve({
+                    data: [{ geo: 'Ontario', totalFacilities: 12, accessiblePct: 81.4, poorConditionPct: 18.6, conditionScore: 3.9 }]
+                });
+            }
             return Promise.resolve({ data: {} });
         });
     });
@@ -58,16 +63,19 @@ describe('App', () => {
 
     it('renders the header', async () => {
         render(<App />);
+        await screen.findByText(/Results/i);
         expect(screen.getByText(/RateMy/i)).toBeInTheDocument();
     });
 
     it('renders the hero section', async () => {
         render(<App />);
+        await screen.findByText(/Results/i);
         expect(screen.getByText(/Canadian Public Infrastructure Data/i)).toBeInTheDocument();
     });
 
     it('renders the page title text', async () => {
         render(<App />);
+        await screen.findByText(/Results/i);
         expect(screen.getByText(/Conditions/i)).toBeInTheDocument();
     });
 });
