@@ -1,67 +1,145 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import CanadaMap from '../CanadaMap';
 
-const defaultProps = {
-    geoFilters: ['Ontario', 'Alberta'],
-    provinceSummaries: [
-        { geo: 'Ontario', totalFacilities: 12, accessiblePct: 81.4, poorConditionPct: 18.6, conditionScore: 3.9 },
-        { geo: 'Alberta', totalFacilities: 8, accessiblePct: 62.5, poorConditionPct: 37.5, conditionScore: 2.7 }
-    ],
-    selectedGeo: '',
-    setSelectedGeo: jest.fn(),
-    onRegionSelect: jest.fn(),
-    isLoading: false
-};
+const mockGeoFilters = ['Ontario', 'Quebec', 'British Columbia'];
+const mockSetSelectedGeo = jest.fn();
+const mockOnRegionSelect = jest.fn();
 
 describe('CanadaMap', () => {
     beforeEach(() => {
         jest.clearAllMocks();
     });
 
-    it('renders accessibility legend by default', () => {
-        render(<CanadaMap {...defaultProps} />);
-
-        expect(screen.getByText(/Provincial Accessibility Heatmap/i)).toBeInTheDocument();
-        expect(screen.getByText(/Blue shows higher accessible share/i)).toBeInTheDocument();
-    });
-
-    it('shows province tooltip details on hover', () => {
-        render(<CanadaMap {...defaultProps} />);
-
-        fireEvent.mouseEnter(screen.getByLabelText(/Open scatterplot for Ontario/i), {
-            clientX: 100,
-            clientY: 120
-        });
-
-        expect(screen.getByRole('status')).toHaveTextContent('Ontario');
-        expect(screen.getByRole('status')).toHaveTextContent('Total facilities:');
-        expect(screen.getByRole('status')).toHaveTextContent('81.4%');
-        expect(screen.getByRole('status')).toHaveTextContent('18.6%');
-    });
-
-    it('switches legend text when condition metric is selected', () => {
-        render(<CanadaMap {...defaultProps} />);
-
-        fireEvent.click(screen.getByRole('button', { name: /Condition/i }));
-
-        expect(screen.getByText(/Red shows lower condition scores/i)).toBeInTheDocument();
-    });
-
-    it('uses neutral missing-data copy when a province has no summary', () => {
+    it('renders the map with title and description', () => {
         render(
             <CanadaMap
-                {...defaultProps}
-                provinceSummaries={[]}
+                geoFilters={mockGeoFilters}
+                selectedGeo=""
+                setSelectedGeo={mockSetSelectedGeo}
             />
         );
+        expect(screen.getByText('Canada Map')).toBeInTheDocument();
+        expect(screen.getByText('Click a province or territory to filter the scatterplot')).toBeInTheDocument();
+    });
 
-        fireEvent.mouseEnter(screen.getByLabelText(/Open scatterplot for Ontario/i), {
-            clientX: 100,
-            clientY: 120
-        });
+    it('renders all province/territory paths', () => {
+        render(
+            <CanadaMap
+                geoFilters={mockGeoFilters}
+                selectedGeo=""
+                setSelectedGeo={mockSetSelectedGeo}
+            />
+        );
+        // There are 13 provinces/territories in Canada
+        const paths = screen.getAllByRole('button');
+        expect(paths.length).toBeGreaterThanOrEqual(13);
+    });
 
-        expect(screen.getByText(/No data available for the current filter set/i)).toBeInTheDocument();
+    it('calls setSelectedGeo when a region is clicked', () => {
+        render(
+            <CanadaMap
+                geoFilters={mockGeoFilters}
+                selectedGeo=""
+                setSelectedGeo={mockSetSelectedGeo}
+                onRegionSelect={mockOnRegionSelect}
+            />
+        );
+        
+        // Find Ontario (ON)
+        const ontarioPath = screen.getByLabelText(/Ontario/i);
+        fireEvent.click(ontarioPath);
+
+        expect(mockSetSelectedGeo).toHaveBeenCalledWith('Ontario');
+        expect(mockOnRegionSelect).toHaveBeenCalledWith('Ontario');
+    });
+
+    it('calls setSelectedGeo with empty string when Clear Region is clicked', () => {
+        render(
+            <CanadaMap
+                geoFilters={mockGeoFilters}
+                selectedGeo="Ontario"
+                setSelectedGeo={mockSetSelectedGeo}
+            />
+        );
+        
+        const clearButton = screen.getByText('Clear Region');
+        fireEvent.click(clearButton);
+
+        expect(mockSetSelectedGeo).toHaveBeenCalledWith('');
+    });
+
+    it('disables interactions when isLoading is true', () => {
+        render(
+            <CanadaMap
+                geoFilters={mockGeoFilters}
+                selectedGeo=""
+                setSelectedGeo={mockSetSelectedGeo}
+                isLoading={true}
+            />
+        );
+        
+        const clearButton = screen.getByText('Clear Region');
+        expect(clearButton).toBeDisabled();
+
+        const ontarioPath = screen.getByLabelText(/Ontario/i);
+        fireEvent.click(ontarioPath);
+        expect(mockSetSelectedGeo).not.toHaveBeenCalled();
+    });
+
+    it('handles keyboard interactions (Enter key)', () => {
+        render(
+            <CanadaMap
+                geoFilters={mockGeoFilters}
+                selectedGeo=""
+                setSelectedGeo={mockSetSelectedGeo}
+            />
+        );
+        
+        const ontarioPath = screen.getByLabelText(/Ontario/i);
+        fireEvent.keyDown(ontarioPath, { key: 'Enter' });
+
+        expect(mockSetSelectedGeo).toHaveBeenCalledWith('Ontario');
+    });
+
+    it('handles keyboard interactions (Space key)', () => {
+        render(
+            <CanadaMap
+                geoFilters={mockGeoFilters}
+                selectedGeo=""
+                setSelectedGeo={mockSetSelectedGeo}
+            />
+        );
+        
+        const ontarioPath = screen.getByLabelText(/Ontario/i);
+        fireEvent.keyDown(ontarioPath, { key: ' ' });
+
+        expect(mockSetSelectedGeo).toHaveBeenCalledWith('Ontario');
+    });
+
+    it('displays the selected region name', () => {
+        render(
+            <CanadaMap
+                geoFilters={mockGeoFilters}
+                selectedGeo="Ontario"
+                setSelectedGeo={mockSetSelectedGeo}
+            />
+        );
+        
+        const elements = screen.getAllByText('Ontario');
+        expect(elements.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('displays "All Regions" when no region is selected', () => {
+        render(
+            <CanadaMap
+                geoFilters={mockGeoFilters}
+                selectedGeo=""
+                setSelectedGeo={mockSetSelectedGeo}
+            />
+        );
+        
+        expect(screen.getByText('All Regions')).toBeInTheDocument();
     });
 });
