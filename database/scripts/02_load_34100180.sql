@@ -1,4 +1,4 @@
-USE template_db;
+-- Load Data Script
 
 LOAD DATA INFILE '/tmp/34100180.csv'
 INTO TABLE statcan_34100180_condition_raw

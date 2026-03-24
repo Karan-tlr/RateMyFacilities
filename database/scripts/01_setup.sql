@@ -1,5 +1,3 @@
-use template_db;
-
 -- StatCan raw import table
 CREATE TABLE IF NOT EXISTS statcan_34100180_condition_raw
 (
