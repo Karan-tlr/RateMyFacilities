@@ -49,6 +49,11 @@ public class ScatterplotService {
   }
 
   public List<ScatterPointDTO> getScatterPoints(
+    String x, String y, String geo, String facilityType) {
+  return getScatterPoints(x, y, geo, facilityType, null);
+  }
+
+  public List<ScatterPointDTO> getScatterPoints(
       String x, String y, String geo, String facilityType, Integer year) {
     if (!VARIABLE_MAP.containsKey(x) || !VARIABLE_MAP.containsKey(y)) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid variable");

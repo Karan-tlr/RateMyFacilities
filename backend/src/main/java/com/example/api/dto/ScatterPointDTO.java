@@ -14,6 +14,10 @@ public class ScatterPointDTO {
     this.year = year;
   }
 
+  public ScatterPointDTO(String geo, Double x, Double y) {
+    this(geo, x, y, null);
+  }
+
   public String getGeo() {
     return geo;
   }
