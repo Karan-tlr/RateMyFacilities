@@ -6,11 +6,23 @@ interface ScatterPlotChartProps {
     xLabel: string;
     yLabel: string;
     isLoading: boolean;
+    selectedYear?: string;
 }
 
 const MARGIN = { top: 30, right: 40, bottom: 60, left: 70 };
 
-const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabel, isLoading }) => {
+const YEAR_COLORS: Record<number, { fill: string; stroke: string }> = {
+    2016: { fill: 'rgba(59, 130, 246, 0.65)', stroke: '#2563eb' },
+    2018: { fill: 'rgba(34, 197, 94, 0.65)', stroke: '#16a34a' },
+    2020: { fill: 'rgba(249, 115, 22, 0.65)', stroke: '#ea580c' }
+};
+
+const getYearColors = (year?: number) => {
+    if (year && YEAR_COLORS[year]) return YEAR_COLORS[year];
+    return { fill: 'rgba(99, 102, 241, 0.6)', stroke: '#4f46e5' };
+};
+
+const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabel, isLoading, selectedYear = ''}) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const tooltipRef = useRef<HTMLDivElement>(null);
@@ -65,7 +77,8 @@ const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabe
             ctx.fillStyle = '#6b7280';
             ctx.font = '11px Inter, system-ui, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(Math.round(v).toString(), px, MARGIN.top + plotH + 18);
+            const tickText = Number.isInteger(v) ? Math.round(v).toString() : v.toFixed(1);
+            ctx.fillText(tickText, px, MARGIN.top + plotH + 18);
         }
 
         for (let i = 0; i <= yTicks; i++) {
@@ -108,11 +121,13 @@ const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabe
         validData.forEach((d) => {
             const px = scaleX(d.x);
             const py = scaleY(d.y);
+            const colors = getYearColors(d.year);
+
             ctx.beginPath();
             ctx.arc(px, py, 4, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(99, 102, 241, 0.6)';
+            ctx.fillStyle = colors.fill;
             ctx.fill();
-            ctx.strokeStyle = '#4f46e5';
+            ctx.strokeStyle = colors.stroke;
             ctx.lineWidth = 1;
             ctx.stroke();
         });
@@ -167,7 +182,8 @@ const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabe
             tooltip.innerHTML = `
                 <p class="font-semibold text-gray-800 border-b border-gray-100 pb-1 mb-1">Facility Details</p>
                 <p><span class="font-medium">Region:</span> ${closest.geo}</p>
-                <p><span class="font-medium">Year:</span> ${closest.x}</p>
+                <p><span class="font-medium">Year:</span> ${closest.year}</p>
+                <p><span class="font-medium">X:</span> ${closest.x}</p>
                 <p><span class="font-medium">Value:</span> ${closest.y.toFixed(2)}%</p>
                 ${closest.facilityType ? `<p><span class="font-medium">Type:</span> ${closest.facilityType}</p>` : ''}
             `;
@@ -198,21 +214,49 @@ const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabe
         );
     }
 
+    const showLegend = selectedYear === '';
+
     return (
-        <div ref={containerRef} data-testid="scatterplot-container" className="relative h-[500px] w-full mt-4">
-            <canvas
-                ref={canvasRef}
-                data-testid="scatterplot-canvas"
-                className="w-full h-full"
-                onMouseMove={handleMouseMove}
-                onMouseLeave={() => { if (tooltipRef.current) tooltipRef.current.style.display = 'none'; }}
-            />
+        <div className="w-full">
+            {showLegend && (
+                <div
+                    data-testid="year-legend"
+                    className="mb-3 flex flex-wrap items-center gap-4 text-xs text-gray-300"
+                >
+                    <span className="font-semibold text-gray-400 uppercase tracking-wider">Year Colours</span>
+                    {[2016, 2018, 2020].map((year) => (
+                        <div key={year} className="flex items-center gap-2">
+                            <span
+                            className="inline-block w-3 h-3 rounded-full"
+                            style={{ backgroundColor: YEAR_COLORS[year].stroke }}
+                            />
+                            <span>{year}</span>
+                        </div>
+                    ))}
+                </div>
+            )}
+
             <div
-                ref={tooltipRef}
-                data-testid="scatterplot-tooltip"
-                style={{ display: 'none', position: 'absolute', pointerEvents: 'none' }}
-                className="bg-white p-3 border border-gray-200 shadow-lg rounded-lg text-sm text-gray-600 max-w-xs z-50"
-            />
+                ref={containerRef}
+                data-testid="scatterplot-container"
+                className="relative h-[500px] w-full mt-4"
+            >
+                <canvas
+                    ref={canvasRef}
+                    data-testid="scatterplot-canvas"
+                    className="w-full h-full"
+                    onMouseMove={handleMouseMove}
+                    onMouseLeave={() => {
+                        if (tooltipRef.current) tooltipRef.current.style.display = 'none';
+                    }}
+                />
+                <div
+                    ref={tooltipRef}
+                    data-testid="scatterplot-tooltip"
+                    style={{ display: 'none', position: 'absolute', pointerEvents: 'none' }}
+                    className="bg-white p-3 border border-gray-200 shadow-lg rounded-lg text-sm text-gray-600 max-w-xs z-50"
+                />
+            </div>
         </div>
     );
 };

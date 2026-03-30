@@ -20,6 +20,7 @@ export const useScatterData = () => {
     const [yVar, setYVar] = useState<string>('value_pct');
     const [selectedGeo, setSelectedGeo] = useState<string>('');
     const [selectedFacilityType, setSelectedFacilityType] = useState<string>('');
+    const [selectedYear, setSelectedYear] = useState<string>('');
 
     // Primary Data State
     const [points, setPoints] = useState<ScatterPoint[]>([]);
@@ -63,7 +64,8 @@ export const useScatterData = () => {
                 xVar,
                 yVar,
                 selectedGeo || undefined,
-                selectedFacilityType || undefined
+                selectedFacilityType || undefined,
+                selectedYear ? Number(selectedYear) : undefined
             );
             setPoints(data);
         } catch (e) {
@@ -71,7 +73,7 @@ export const useScatterData = () => {
         } finally {
             setIsLoadingPoints(false);
         }
-    }, [xVar, yVar, selectedGeo, selectedFacilityType]);
+    }, [xVar, yVar, selectedGeo, selectedFacilityType, selectedYear]);
 
     useEffect(() => {
         loadPoints();
@@ -108,6 +110,7 @@ export const useScatterData = () => {
         yVar, setYVar,
         selectedGeo, setSelectedGeo,
         selectedFacilityType, setSelectedFacilityType,
+        selectedYear, setSelectedYear,
         // Status
         isLoadingFilters,
         isLoadingPoints,

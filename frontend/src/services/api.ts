@@ -9,6 +9,7 @@ export interface ScatterPoint {
     x: number;
     y: number;
     geo: string;
+    year: number;
     facilityType?: string;
     status?: string;
 }
@@ -55,12 +56,14 @@ export const fetchScatterPoints = async (
     xVar: string = 'ref_date',
     yVar: string = 'value_pct',
     geoFilter?: string,
-    facilityTypeFilter?: string
+    facilityTypeFilter?: string,
+    yearFilter?: number
 ): Promise<ScatterPoint[]> => {
     try {
-        const params: Record<string, string> = { x: xVar, y: yVar };
+        const params: Record<string, string | number> = { x: xVar, y: yVar };
         if (geoFilter) params.geo = geoFilter;
         if (facilityTypeFilter) params.facilityType = facilityTypeFilter;
+        if (yearFilter !== undefined) params.year = yearFilter;
 
         const response = await axios.get<ScatterPoint[]>(`${API_BASE}/points`, { params });
         return response.data;
