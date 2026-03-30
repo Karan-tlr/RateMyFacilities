@@ -53,6 +53,11 @@ describe('App', () => {
                     data: [{ geo: 'Ontario', totalFacilities: 12, accessiblePct: 81.4, poorConditionPct: 18.6, conditionScore: 3.9 }]
                 });
             }
+            if (url.includes('/dashboard/summary')) {
+                return Promise.resolve({
+                    data: { totalFacilities: 120, accessiblePct: 75.5, poorConditionPct: 24.5 }
+                });
+            }
             return Promise.resolve({ data: {} });
         });
     });
