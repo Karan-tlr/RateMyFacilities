@@ -16,20 +16,23 @@ describe('ControlPanel', () => {
         setXVar: jest.fn(),
         yVar: 'value_pct',
         setYVar: jest.fn(),
+        selectedYear: '',
+        setSelectedYear: jest.fn(),
         isLoading: false
     };
 
-    it('renders x-axis and y-axis labels', () => {
+    it('renders x-axis, y-axis, and year labels', () => {
         render(<ControlPanel {...defaultProps} />);
         expect(screen.getByText('X-Axis')).toBeInTheDocument();
         expect(screen.getByText('Y-Axis')).toBeInTheDocument();
+        expect(screen.getAllByText('Year')).toHaveLength(3);
     });
 
     it('shows variable options in both dropdowns', () => {
         render(<ControlPanel {...defaultProps} />);
         // Each variable label should appear twice (once per dropdown)
         const yearOptions = screen.getAllByText('Year');
-        expect(yearOptions.length).toBe(2);
+        expect(yearOptions.length).toBe(3);
     });
 
     it('calls setXVar when the x-axis dropdown changes', () => {
@@ -44,6 +47,13 @@ describe('ControlPanel', () => {
         const selects = screen.getAllByRole('combobox');
         fireEvent.change(selects[1], { target: { value: 'condition_rating' } });
         expect(defaultProps.setYVar).toHaveBeenCalledWith('condition_rating');
+    });
+
+    it('calls setSelectedYear when the year dropdown changes', () => {
+        render(<ControlPanel {...defaultProps} />);
+        const selects = screen.getAllByRole('combobox');
+        fireEvent.change(selects[2], { target: { value: '2018' } });
+        expect(defaultProps.setSelectedYear).toHaveBeenCalledWith('2018');
     });
 
     it('disables dropdowns when loading', () => {
