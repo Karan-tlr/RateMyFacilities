@@ -5,8 +5,10 @@ import {
     fetchFacilityTypeFilters,
     fetchScatterPoints,
     fetchProvinceSummaries,
+    fetchDashboardSummary,
     ProvinceSummary,
-    ScatterPoint
+    ScatterPoint,
+    DashboardSummary
 } from '../services/api';
 
 export const useScatterData = () => {
@@ -25,11 +27,13 @@ export const useScatterData = () => {
     // Primary Data State
     const [points, setPoints] = useState<ScatterPoint[]>([]);
     const [provinceSummaries, setProvinceSummaries] = useState<ProvinceSummary[]>([]);
+    const [dashboardSummary, setDashboardSummary] = useState<DashboardSummary | null>(null);
 
     // Loading and Error State
     const [isLoadingFilters, setIsLoadingFilters] = useState<boolean>(true);
     const [isLoadingPoints, setIsLoadingPoints] = useState<boolean>(true);
     const [isLoadingProvinceSummaries, setIsLoadingProvinceSummaries] = useState<boolean>(true);
+    const [isLoadingDashboard, setIsLoadingDashboard] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
 
     // Initial load of dropdowns/options
@@ -98,6 +102,25 @@ export const useScatterData = () => {
         loadProvinceSummaries();
     }, [loadProvinceSummaries]);
 
+    const loadDashboardSummary = useCallback(async () => {
+        setIsLoadingDashboard(true);
+        try {
+            const data = await fetchDashboardSummary(
+                selectedGeo || undefined,
+                selectedFacilityType || undefined
+            );
+            setDashboardSummary(data);
+        } catch (e) {
+            setError((currentError) => currentError || 'Failed to fetch dashboard summary.');
+        } finally {
+            setIsLoadingDashboard(false);
+        }
+    }, [selectedGeo, selectedFacilityType]);
+
+    useEffect(() => {
+        loadDashboardSummary();
+    }, [loadDashboardSummary]);
+
     return {
         // Data
         variables,
@@ -105,6 +128,7 @@ export const useScatterData = () => {
         facilityTypeFilters,
         points,
         provinceSummaries,
+        dashboardSummary,
         // Selections
         xVar, setXVar,
         yVar, setYVar,
@@ -115,6 +139,7 @@ export const useScatterData = () => {
         isLoadingFilters,
         isLoadingPoints,
         isLoadingProvinceSummaries,
+        isLoadingDashboard,
         error
     };
 };

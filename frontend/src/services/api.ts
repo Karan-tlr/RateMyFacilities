@@ -22,6 +22,12 @@ export interface ProvinceSummary {
     conditionScore: number;
 }
 
+export interface DashboardSummary {
+    totalFacilities: number;
+    accessiblePct: number;
+    poorConditionPct: number;
+}
+
 export const fetchVariables = async (): Promise<Record<string, string>> => {
     try {
         const response = await axios.get<Record<string, string>>(`${API_BASE}/variables`);
@@ -86,6 +92,23 @@ export const fetchProvinceSummaries = async (
         return response.data;
     } catch (error) {
         console.error('Failed to fetch province summaries', error);
+        throw error;
+    }
+};
+
+export const fetchDashboardSummary = async (
+    geoFilter?: string,
+    facilityTypeFilter?: string
+): Promise<DashboardSummary> => {
+    try {
+        const params: Record<string, string> = {};
+        if (geoFilter) params.geo = geoFilter;
+        if (facilityTypeFilter) params.facilityType = facilityTypeFilter;
+
+        const response = await axios.get<DashboardSummary>('/api/dashboard/summary', { params });
+        return response.data;
+    } catch (error) {
+        console.error('Failed to fetch dashboard summary', error);
         throw error;
     }
 };
