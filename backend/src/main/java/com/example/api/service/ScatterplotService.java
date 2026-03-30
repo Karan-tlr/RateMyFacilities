@@ -2,6 +2,7 @@ package com.example.api.service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 import org.springframework.http.HttpStatus;
@@ -48,7 +49,7 @@ public class ScatterplotService {
   }
 
   public List<ScatterPointDTO> getScatterPoints(
-      String x, String y, String geo, String facilityType) {
+      String x, String y, String geo, String facilityType, Integer year) {
     if (!VARIABLE_MAP.containsKey(x) || !VARIABLE_MAP.containsKey(y)) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid variable");
     }
@@ -56,13 +57,13 @@ public class ScatterplotService {
     List<ScatterplotData> rows;
     if (geo != null && facilityType != null) {
       rows = repo.findByGeoAndFacilityType(geo, facilityType);
-    } 
+    }
     else if (geo != null) {
       rows = repo.findByGeo(geo);
-    } 
+    }
     else if (facilityType != null) {
       rows = repo.findByFacilityType(facilityType);
-    } 
+    }
     else {
       rows = repo.findAll();
     }
@@ -71,8 +72,9 @@ public class ScatterplotService {
     Function<ScatterplotData, Double> yFn = mapperFor(y);
 
     return rows.stream()
+        .filter(r -> year == null || Objects.equals(r.getRefDate(), year))
         .filter(r -> xFn.apply(r) != null && yFn.apply(r) != null)
-        .map(r -> new ScatterPointDTO(r.getGeo(), xFn.apply(r), yFn.apply(r)))
+        .map(r -> new ScatterPointDTO(r.getGeo(), xFn.apply(r), yFn.apply(r), r.getRefDate()))
         .toList();
   }
 

@@ -44,8 +44,9 @@ public class ScatterplotController {
       @RequestParam(defaultValue = "ref_date") String x,
       @RequestParam(defaultValue = "value_pct") String y,
       @RequestParam(required = false) String geo,
-      @RequestParam(required = false) String facilityType
+      @RequestParam(required = false) String facilityType,
+      @RequestParam(required = false) Integer year
   ) {
-    return scatterplotService.getScatterPoints(x, y, geo, facilityType);
+    return scatterplotService.getScatterPoints(x, y, geo, facilityType, year);
   }
 }

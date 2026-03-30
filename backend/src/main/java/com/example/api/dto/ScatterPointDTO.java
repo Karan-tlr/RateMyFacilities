@@ -5,11 +5,13 @@ public class ScatterPointDTO {
   private String geo;
   private Double x;
   private Double y;
+  private Integer year;
 
-  public ScatterPointDTO(String geo, Double x, Double y) {
+  public ScatterPointDTO(String geo, Double x, Double y, Integer year) {
     this.geo = geo;
     this.x = x;
     this.y = y;
+    this.year = year;
   }
 
   public String getGeo() {
@@ -22,5 +24,9 @@ public class ScatterPointDTO {
 
   public Double getY() {
     return y;
+  }
+
+  public Integer getYear() {
+    return year;
   }
 }
