@@ -10,7 +10,7 @@ interface DashboardSummaryProps {
 const DashboardSummary: React.FC<DashboardSummaryProps> = ({ data, isLoading }) => {
     if (isLoading) {
         return (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8" data-testid="dashboard-loader">
                 {[1, 2, 3].map((i) => (
                     <div key={i} className="bg-[#111111] border border-white/5 rounded-2xl p-6 h-32 flex items-center justify-center animate-pulse">
                         <Loader2 className="w-6 h-6 text-[#00ff84] animate-spin opacity-20" />
@@ -50,7 +50,7 @@ const DashboardSummary: React.FC<DashboardSummaryProps> = ({ data, isLoading }) 
     ];
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8" data-testid="dashboard-grid">
             {stats.map((stat, idx) => (
                 <div 
                     key={idx} 

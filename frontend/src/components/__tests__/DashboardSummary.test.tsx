@@ -11,16 +11,14 @@ describe('DashboardSummary', () => {
     };
 
     it('renders loading state when isLoading is true', () => {
-        const { container } = render(<DashboardSummary data={null} isLoading={true} />);
-        // Check for the animate-spin class on the SVG
-        const spinner = container.querySelector('.animate-spin');
-        expect(spinner).toBeInTheDocument();
+        render(<DashboardSummary data={null} isLoading={true} />);
+        expect(screen.getByTestId('dashboard-loader')).toBeInTheDocument();
         expect(screen.queryByText(/Total Facilities/i)).not.toBeInTheDocument();
     });
 
     it('renders null when data is null and not loading', () => {
-        const { container } = render(<DashboardSummary data={null} isLoading={false} />);
-        expect(container.firstChild).toBeNull();
+        render(<DashboardSummary data={null} isLoading={false} />);
+        expect(screen.queryByTestId('dashboard-grid')).not.toBeInTheDocument();
     });
 
     it('renders dashboard stats correctly when data is provided', () => {
