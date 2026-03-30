@@ -21,11 +21,11 @@ describe('ControlPanel', () => {
         isLoading: false
     };
 
-    it('renders x-axis and y-axis labels', () => {
+    it('renders x-axis, y-axis, and year labels', () => {
         render(<ControlPanel {...defaultProps} />);
         expect(screen.getByText('X-Axis')).toBeInTheDocument();
         expect(screen.getByText('Y-Axis')).toBeInTheDocument();
-        expect(screen.getByText('Year')).toBeInTheDocument();
+        expect(screen.getAllByText('Year')).toHaveLength(3);
     });
 
     it('shows variable options in both dropdowns', () => {
