@@ -1,6 +1,7 @@
 import React, { useCallback, useRef } from 'react';
 import './index.css';
 import Header from './components/Header';
+import DashboardSummary from './components/DashboardSummary';
 import ControlPanel from './components/ControlPanel';
 import FilterPanel from './components/FilterPanel';
 import ScatterPlotChart from './components/ScatterPlotChart';
@@ -11,10 +12,11 @@ const App: React.FC = () => {
     const scatterplotSectionRef = useRef<HTMLDivElement>(null);
     const {
         variables, geoFilters, facilityTypeFilters, points, provinceSummaries,
+        dashboardSummary,
         xVar, setXVar, yVar, setYVar,
         selectedGeo, setSelectedGeo, selectedFacilityType, setSelectedFacilityType,
         selectedYear, setSelectedYear,
-        isLoadingFilters, isLoadingPoints, isLoadingProvinceSummaries, error
+        isLoadingFilters, isLoadingPoints, isLoadingProvinceSummaries, isLoadingDashboard, error
     } = useScatterData();
 
     const handleRegionSelect = useCallback(() => {
@@ -52,6 +54,11 @@ const App: React.FC = () => {
 
             {/* Main content card */}
             <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 -mt-8 pb-16 relative z-10">
+
+                <DashboardSummary 
+                    data={dashboardSummary}
+                    isLoading={isLoadingDashboard}
+                />
 
                 {error && (
                     <div className="mb-6 bg-red-500/10 border border-red-500/30 p-4 rounded-xl">
