@@ -13,6 +13,7 @@ const App: React.FC = () => {
         variables, geoFilters, facilityTypeFilters, points, provinceSummaries,
         xVar, setXVar, yVar, setYVar,
         selectedGeo, setSelectedGeo, selectedFacilityType, setSelectedFacilityType,
+        selectedYear, setSelectedYear,
         isLoadingFilters, isLoadingPoints, isLoadingProvinceSummaries, error
     } = useScatterData();
 
@@ -62,8 +63,12 @@ const App: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <ControlPanel
                         variables={variables}
-                        xVar={xVar} setXVar={setXVar}
-                        yVar={yVar} setYVar={setYVar}
+                        xVar={xVar}
+                        setXVar={setXVar}
+                        yVar={yVar}
+                        setYVar={setYVar}
+                        selectedYear={selectedYear}
+                        setSelectedYear={setSelectedYear}
                         isLoading={isLoadingFilters}
                     />
                     <FilterPanel
@@ -98,8 +103,8 @@ const App: React.FC = () => {
                             <h2 className="text-xl font-black text-white">Facility Visualization</h2>
                             <p className="text-gray-500 text-sm mt-0.5">
                                 {selectedGeo
-                                    ? `Scatterplot for ${selectedGeo}`
-                                    : 'Scatterplot of selected variables'}
+                                    ? `Scatterplot for ${selectedGeo}${selectedYear ? ` (${selectedYear})` : ''}`
+                                    : `Scatterplot of selected variables${selectedYear ? ` (${selectedYear})` : ''}`}
                             </p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -116,6 +121,7 @@ const App: React.FC = () => {
                             xLabel={variables[xVar] || xVar}
                             yLabel={variables[yVar] || yVar}
                             isLoading={isLoadingPoints}
+                            selectedYear={selectedYear}
                         />
                     </div>
                 </div>
