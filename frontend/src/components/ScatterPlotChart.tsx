@@ -29,38 +29,14 @@ const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabe
 
     const validData = data.filter((d) => d.x != null && d.y != null);
 
-    const draw = useCallback(() => {
-        const canvas = canvasRef.current;
-        const container = containerRef.current;
-        if (!canvas || !container || validData.length === 0) return;
-
-        const W = container.clientWidth;
-        const H = container.clientHeight;
-        canvas.width = W;
-        canvas.height = H;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        ctx.clearRect(0, 0, W, H);
-
-        const plotW = W - MARGIN.left - MARGIN.right;
-        const plotH = H - MARGIN.top - MARGIN.bottom;
-
-        const xs = validData.map(d => d.x);
-        const ys = validData.map(d => d.y);
-        const xMin = Math.min(...xs);
-        const xMax = Math.max(...xs);
-        const yMin = Math.min(...ys);
-        const yMax = Math.max(...ys);
-
-        const xPad = (xMax - xMin) * 0.05 || 1;
-        const yPad = (yMax - yMin) * 0.05 || 1;
-
-        const scaleX = (v: number) => MARGIN.left + ((v - xMin + xPad) / (xMax - xMin + 2 * xPad)) * plotW;
-        const scaleY = (v: number) => MARGIN.top + plotH - ((v - yMin + yPad) / (yMax - yMin + 2 * yPad)) * plotH;
-
-        // Grid lines
+    const drawGridLines = (
+        ctx: CanvasRenderingContext2D,
+        xMin: number, xMax: number,
+        yMin: number, yMax: number,
+        plotW: number, plotH: number,
+        scaleX: (v: number) => number,
+        scaleY: (v: number) => number
+    ) => {
         ctx.strokeStyle = '#e5e7eb';
         ctx.lineWidth = 1;
         const xTicks = 6;
@@ -94,8 +70,9 @@ const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabe
             ctx.textAlign = 'right';
             ctx.fillText(v.toFixed(1), MARGIN.left - 8, py + 4);
         }
+    };
 
-        // Axes
+    const drawAxes = (ctx: CanvasRenderingContext2D, plotW: number, plotH: number) => {
         ctx.strokeStyle = '#d1d5db';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -103,21 +80,32 @@ const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabe
         ctx.lineTo(MARGIN.left, MARGIN.top + plotH);
         ctx.lineTo(MARGIN.left + plotW, MARGIN.top + plotH);
         ctx.stroke();
+    };
 
-        // X label
+    const drawLabels = (
+        ctx: CanvasRenderingContext2D,
+        xLabel: string, yLabel: string,
+        W: number, H: number,
+        plotW: number, plotH: number
+    ) => {
         ctx.fillStyle = '#374151';
         ctx.font = 'bold 13px Inter, system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(xLabel, MARGIN.left + plotW / 2, H - 10);
 
-        // Y label
         ctx.save();
         ctx.translate(16, MARGIN.top + plotH / 2);
         ctx.rotate(-Math.PI / 2);
         ctx.fillText(yLabel, 0, 0);
         ctx.restore();
+    };
 
-        // Points
+    const drawPoints = (
+        ctx: CanvasRenderingContext2D,
+        validData: ScatterPoint[],
+        scaleX: (v: number) => number,
+        scaleY: (v: number) => number
+    ) => {
         validData.forEach((d) => {
             const px = scaleX(d.x);
             const py = scaleY(d.y);
@@ -131,6 +119,43 @@ const ScatterPlotChart: React.FC<ScatterPlotChartProps> = ({ data, xLabel, yLabe
             ctx.lineWidth = 1;
             ctx.stroke();
         });
+    };
+
+    const draw = useCallback(() => {
+        const canvas = canvasRef.current;
+        const container = containerRef.current;
+        if (!canvas || !container || validData.length === 0) return;
+
+        const W = container.clientWidth;
+        const H = container.clientHeight;
+        canvas.width = W;
+        canvas.height = H;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.clearRect(0, 0, W, H);
+
+        const plotW = W - MARGIN.left - MARGIN.right;
+        const plotH = H - MARGIN.top - MARGIN.bottom;
+
+        const xs = validData.map(d => d.x);
+        const ys = validData.map(d => d.y);
+        const xMin = Math.min(...xs);
+        const xMax = Math.max(...xs);
+        const yMin = Math.min(...ys);
+        const yMax = Math.max(...ys);
+
+        const xPad = (xMax - xMin) * 0.05 || 1;
+        const yPad = (yMax - yMin) * 0.05 || 1;
+
+        const scaleX = (v: number) => MARGIN.left + ((v - xMin + xPad) / (xMax - xMin + 2 * xPad)) * plotW;
+        const scaleY = (v: number) => MARGIN.top + plotH - ((v - yMin + yPad) / (yMax - yMin + 2 * yPad)) * plotH;
+
+        drawGridLines(ctx, xMin, xMax, yMin, yMax, plotW, plotH, scaleX, scaleY);
+        drawAxes(ctx, plotW, plotH);
+        drawLabels(ctx, xLabel, yLabel, W, H, plotW, plotH);
+        drawPoints(ctx, validData, scaleX, scaleY);
     }, [validData, xLabel, yLabel]);
 
     useEffect(() => {
