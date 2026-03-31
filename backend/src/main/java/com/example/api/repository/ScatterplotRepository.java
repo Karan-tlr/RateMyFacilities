@@ -16,6 +16,19 @@ public interface ScatterplotRepository extends JpaRepository<ScatterplotData, Lo
   List<ScatterplotData> findByFacilityType(String facilityType);
   List<ScatterplotData> findByGeoAndFacilityType(String geo, String facilityType);
 
+  default List<ScatterplotData> findWithFilters(String geo, String facilityType) {
+      if (geo != null && facilityType != null) {
+          return findByGeoAndFacilityType(geo, facilityType);
+      }
+      if (geo != null) {
+          return findByGeo(geo);
+      }
+      if (facilityType != null) {
+          return findByFacilityType(facilityType);
+      }
+      return findAll();
+  }
+
   @Query("SELECT DISTINCT s.geo FROM ScatterplotData s ORDER BY s.geo")
   List<String> findDistinctGeo();
 

@@ -13,6 +13,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.ArgumentMatchers.any;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -39,6 +41,7 @@ class ApplicationTest {
 
   @BeforeEach
   void setUp() {
+    lenient().when(repo.findWithFilters(any(), any())).thenCallRealMethod();
     mockRow = new ScatterplotData();
     mockRow.setGeo("Ontario");
     mockRow.setRefDate(2020);

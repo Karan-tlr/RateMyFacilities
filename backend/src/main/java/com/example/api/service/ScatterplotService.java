@@ -59,19 +59,7 @@ public class ScatterplotService {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid variable");
     }
 
-    List<ScatterplotData> rows;
-    if (geo != null && facilityType != null) {
-      rows = repo.findByGeoAndFacilityType(geo, facilityType);
-    }
-    else if (geo != null) {
-      rows = repo.findByGeo(geo);
-    }
-    else if (facilityType != null) {
-      rows = repo.findByFacilityType(facilityType);
-    }
-    else {
-      rows = repo.findAll();
-    }
+    List<ScatterplotData> rows = repo.findWithFilters(geo, facilityType);
 
     Function<ScatterplotData, Double> xFn = mapperFor(x);
     Function<ScatterplotData, Double> yFn = mapperFor(y);

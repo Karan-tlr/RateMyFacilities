@@ -1,0 +1,12 @@
+INSERT INTO statcan_34100180_condition_raw (ref_date, geo, facility_type, condition_rating, value_pct) VALUES (2016, 'Canada', 'Indoor ice arenas, single pad', 'Very poor', 7.5);
+INSERT INTO statcan_34100180_condition_raw (ref_date, geo, facility_type, condition_rating, value_pct) VALUES (2016, 'Canada', 'Indoor ice arenas, single pad', 'Poor', 12.7);
+INSERT INTO statcan_34100180_condition_raw (ref_date, geo, facility_type, condition_rating, value_pct) VALUES (2016, 'Canada', 'Indoor ice arenas, single pad', 'Fair', 28.3);
+INSERT INTO statcan_34100180_condition_raw (ref_date, geo, facility_type, condition_rating, value_pct) VALUES (2016, 'Canada', 'Indoor ice arenas, single pad', 'Good', 29.5);
+INSERT INTO statcan_34100180_condition_raw (ref_date, geo, facility_type, condition_rating, value_pct) VALUES (2016, 'Ontario', 'Indoor ice arenas, single pad', 'Very poor', 5.0);
+INSERT INTO statcan_34100180_condition_raw (ref_date, geo, facility_type, condition_rating, value_pct) VALUES (2016, 'Ontario', 'Indoor ice arenas, single pad', 'Poor', 10.0);
+INSERT INTO statcan_34100180_condition_raw (ref_date, geo, facility_type, condition_rating, value_pct) VALUES (2016, 'Ontario', 'Indoor ice arenas, single pad', 'Fair', 30.0);
+INSERT INTO statcan_34100180_condition_raw (ref_date, geo, facility_type, condition_rating, value_pct) VALUES (2016, 'Ontario', 'Indoor ice arenas, single pad', 'Good', 35.0);
+INSERT INTO statcan_34100180_condition_raw (ref_date, geo, facility_type, condition_rating, value_pct) VALUES (2016, 'Quebec', 'Indoor ice arenas, single pad', 'Very poor', 8.0);
+INSERT INTO statcan_34100180_condition_raw (ref_date, geo, facility_type, condition_rating, value_pct) VALUES (2016, 'Quebec', 'Indoor ice arenas, single pad', 'Poor', 15.0);
+INSERT INTO statcan_34100180_condition_raw (ref_date, geo, facility_type, condition_rating, value_pct) VALUES (2016, 'Quebec', 'Indoor ice arenas, single pad', 'Fair', 25.0);
+INSERT INTO statcan_34100180_condition_raw (ref_date, geo, facility_type, condition_rating, value_pct) VALUES (2016, 'Quebec', 'Indoor ice arenas, single pad', 'Good', 32.0);

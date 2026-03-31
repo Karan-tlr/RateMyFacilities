@@ -54,16 +54,7 @@ public class ProvinceService {
     }
 
     private List<ScatterplotData> loadRows(String geo, String facilityType) {
-        if (geo != null && facilityType != null) {
-            return repo.findByGeoAndFacilityType(geo, facilityType);
-        }
-        if (geo != null) {
-            return repo.findByGeo(geo);
-        }
-        if (facilityType != null) {
-            return repo.findByFacilityType(facilityType);
-        }
-        return repo.findAll();
+        return repo.findWithFilters(geo, facilityType);
     }
 
     private String buildObservationKey(ScatterplotData row) {
